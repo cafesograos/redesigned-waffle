@@ -355,7 +355,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'E-mail: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Voltar à loja',
     footer_privacidade: 'Política de Privacidade',
-    checkout_consentimento: 'Ao finalizar a compra, você concorda com nossa',
+    checkout_consentimento: 'Ao finalizar a compra, você concorda em receber mensagens no WhatsApp sobre seu pedido e nossas novidades, e pode cancelar quando quiser. Veja nossa',
     checkout_consentimento_link: 'Política de Privacidade',
     novidades_consentimento: 'Ao se cadastrar, você concorda com nossa',
 
@@ -734,7 +734,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'Email: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Back to store',
     footer_privacidade: 'Privacy Policy',
-    checkout_consentimento: 'By checking out, you agree to our',
+    checkout_consentimento: 'By checking out, you agree to receive WhatsApp messages about your order and our updates, and can opt out anytime. See our',
     checkout_consentimento_link: 'Privacy Policy',
     novidades_consentimento: 'By signing up, you agree to our',
 
@@ -1113,7 +1113,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'Correo electrónico: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Volver a la tienda',
     footer_privacidade: 'Política de Privacidad',
-    checkout_consentimento: 'Al finalizar la compra, aceptas nuestra',
+    checkout_consentimento: 'Al finalizar la compra, aceptas recibir mensajes de WhatsApp sobre tu pedido y nuestras novedades, y puedes darte de baja cuando quieras. Consulta nuestra',
     checkout_consentimento_link: 'Política de Privacidad',
     novidades_consentimento: 'Al registrarte, aceptas nuestra',
 
@@ -1492,7 +1492,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'E-mail : contato@cafesograos.com.br',
     privacidade_btn_loja: 'Retour à la boutique',
     footer_privacidade: 'Politique de confidentialité',
-    checkout_consentimento: 'En finalisant votre commande, vous acceptez notre',
+    checkout_consentimento: 'En finalisant votre commande, vous acceptez de recevoir des messages WhatsApp concernant votre commande et nos actualités, et vous pouvez vous désinscrire à tout moment. Consultez notre',
     checkout_consentimento_link: 'Politique de confidentialité',
     novidades_consentimento: 'En vous inscrivant, vous acceptez notre',
 
@@ -1871,7 +1871,7 @@ const TRANSLATIONS = {
     privacidade_li6: '邮箱：contato@cafesograos.com.br',
     privacidade_btn_loja: '返回商店',
     footer_privacidade: '隐私政策',
-    checkout_consentimento: '完成购买即表示您同意我们的',
+    checkout_consentimento: '完成购买即表示您同意通过WhatsApp接收关于您订单和我们最新消息的消息，您可以随时取消订阅。请查看我们的',
     checkout_consentimento_link: '隐私政策',
     novidades_consentimento: '登记即表示您同意我们的',
 
