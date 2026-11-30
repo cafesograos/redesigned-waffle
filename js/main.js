@@ -365,6 +365,26 @@ function renderProducts() {
     if (descEl) descEl.textContent = descricaoProduto(p);
     if (btn) btn.textContent = t('add_button');
     if (img) img.alt = nomeProduto(p);
+    // Preço/desconto também precisam ser sincronizados aqui -- sem isso, um
+    // card que já nasceu no HTML estático (ver comentário acima de
+    // produtosGrid) nunca atualiza o preço mostrado quando o catálogo muda,
+    // só os cards montados do zero por montarCardProdutoHtml() pegavam o
+    // valor certo.
+    const precoLinhaEl = card.querySelector('.produto-preco-linha');
+    const precoOriginalEl = card.querySelector('.produto-preco-original');
+    const descontoEl = card.querySelector('.produto-desconto');
+    const precoEl = card.querySelector('.produto-preco');
+    if (precoEl) {
+      if (p.precoOriginal) {
+        const desconto = Math.round((1 - p.preco / p.precoOriginal) * 100);
+        if (precoLinhaEl) precoLinhaEl.style.visibility = '';
+        if (precoOriginalEl) precoOriginalEl.textContent = `R$ ${p.precoOriginal.toFixed(2).replace('.', ',')}`;
+        if (descontoEl) descontoEl.textContent = `-${desconto}%`;
+      } else if (precoLinhaEl) {
+        precoLinhaEl.style.visibility = 'hidden';
+      }
+      precoEl.textContent = `R$ ${p.preco.toFixed(2).replace('.', ',')}`;
+    }
 
     // Combo da Black: só os 4 combos que já existem (badge "Combo" no
     // catálogo), não todo item de "kits" -- pedido do dono, não inventar
