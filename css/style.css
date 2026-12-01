@@ -2,6 +2,8 @@
   --expresso: #211714;
   --laranja: #D66B3E;
   --laranja-dark: #B85A32;
+  --verde: #3D7A4D;
+  --verde-dark: #2C5A38;
   --white: #FFFFFF;
   --text-soft: rgba(33,23,20,.72);
   --sale: #C00000;
@@ -41,8 +43,8 @@ a { text-decoration: none; color: inherit; }
 .btn-primary { background: var(--laranja); color: var(--white); }
 .btn-primary:hover { background: var(--laranja-dark); }
 .btn-primary:disabled { background: #ecd0c0; color: #b3927e; cursor: not-allowed; opacity: .6; }
-.btn-secondary { background: var(--expresso); color: #fff; text-transform: uppercase; font-size: 12px; letter-spacing: .03em; }
-.btn-secondary:hover { background: #3a2a24; }
+.btn-secondary { background: var(--verde); color: #fff; text-transform: uppercase; font-size: 12px; letter-spacing: .03em; }
+.btn-secondary:hover { background: var(--verde-dark); }
 .btn-outline { background: none; border: 1px solid var(--expresso); color: var(--expresso); }
 .btn-outline:hover { background: var(--expresso); color: #fff; }
 .btn-block { width: 100%; text-align: center; }
