@@ -175,9 +175,9 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
         <p class="pe-frase" data-i18n="pe_frase_momento">Para quem quer sentir a diferença na xícara</p>
 
         <div class="pe-preco-linha">
-          <span class="pe-preco-original">R$ 60,00</span>
-          <span class="pe-desconto">-8%</span>
-          <span class="pe-preco">R$ 55,00</span>
+          <span class="pe-preco-original" id="pdPrecoOriginal">R$ 60,00</span>
+          <span class="pe-desconto" id="pdDesconto">-8%</span>
+          <span class="pe-preco" id="pdPreco">R$ 55,00</span>
         </div>
 
         <div class="pe-seletor">
@@ -504,8 +504,31 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   const skuInicial = (skuUrl === 'cafe-especial-500-moido') ? skuUrl : 'cafe-especial-500-grao';
   selecionarMoagem(skuInicial);
 
+  const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+  // Preço da ficha nasce fixo no HTML (ver comentário do drip-coffee.html
+  // sobre esse mesmo bug) -- sem isso, se o preço mudar no catálogo, essa
+  // página continua mostrando o valor antigo até alguém lembrar de editar
+  // o HTML também. Preço é o mesmo pros dois SKUs (grão/moído), então não
+  // precisa reatualizar ao trocar a moagem, só quando o catálogo recarrega.
+  function atualizarPreco(produto) {
+    if (!produto) return;
+    document.getElementById('pdPreco').textContent = fmt(produto.preco);
+    const originalEl = document.getElementById('pdPrecoOriginal');
+    const descontoEl = document.getElementById('pdDesconto');
+    if (produto.precoOriginal) {
+      originalEl.hidden = false;
+      descontoEl.hidden = false;
+      originalEl.textContent = fmt(produto.precoOriginal);
+      descontoEl.textContent = '-' + Math.round((1 - produto.preco / produto.precoOriginal) * 100) + '%';
+    } else {
+      originalEl.hidden = true;
+      descontoEl.hidden = true;
+    }
+  }
+
   let produtoEspecial = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === skuInicial) : null;
   if (produtoEspecial) {
+    atualizarPreco(produtoEspecial);
     if (window.fbq) {
       fbq('track', 'ViewContent', {
         content_ids: [produtoEspecial.id],
@@ -532,6 +555,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   window.onCatalogLoaded = function () {
     if (typeof onCatalogLoadedAnterior === 'function') onCatalogLoadedAnterior();
     produtoEspecial = PRODUCTS.find((p) => p.id === skuInicial) || produtoEspecial;
+    atualizarPreco(produtoEspecial);
   };
 
   // Calculadora de frete embutida na página -- mesma API do carrinho

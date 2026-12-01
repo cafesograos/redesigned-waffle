@@ -171,9 +171,9 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
         <p class="pe-frase" data-i18n="pt_frase_momento">O parceiro do seu dia a dia</p>
 
         <div class="pe-preco-linha">
-          <span class="pe-preco-original">R$ 33,00</span>
-          <span class="pe-desconto">-3%</span>
-          <span class="pe-preco">R$ 32,01</span>
+          <span class="pe-preco-original" id="pdPrecoOriginal">R$ 33,00</span>
+          <span class="pe-desconto" id="pdDesconto">-3%</span>
+          <span class="pe-preco" id="pdPreco">R$ 32,01</span>
         </div>
 
         <div class="pe-recorrencia-placeholder" hidden data-flag="assinatura_recorrente"></div>
@@ -435,8 +435,30 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     });
   });
 
+  const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+  // Preço da ficha nasce fixo no HTML (ver comentário do drip-coffee.html
+  // sobre esse mesmo bug) -- sem isso, se o preço mudar no catálogo, essa
+  // página continua mostrando o valor antigo até alguém lembrar de editar
+  // o HTML também.
+  function atualizarPreco(produto) {
+    if (!produto) return;
+    document.getElementById('pdPreco').textContent = fmt(produto.preco);
+    const originalEl = document.getElementById('pdPrecoOriginal');
+    const descontoEl = document.getElementById('pdDesconto');
+    if (produto.precoOriginal) {
+      originalEl.hidden = false;
+      descontoEl.hidden = false;
+      originalEl.textContent = fmt(produto.precoOriginal);
+      descontoEl.textContent = '-' + Math.round((1 - produto.preco / produto.precoOriginal) * 100) + '%';
+    } else {
+      originalEl.hidden = true;
+      descontoEl.hidden = true;
+    }
+  }
+
   let produtoTradicional = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === 'cafe-tradicional-500-moido') : null;
   if (produtoTradicional) {
+    atualizarPreco(produtoTradicional);
     if (window.fbq) {
       fbq('track', 'ViewContent', {
         content_ids: [produtoTradicional.id],
@@ -455,6 +477,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   window.onCatalogLoaded = function () {
     if (typeof onCatalogLoadedAnterior === 'function') onCatalogLoadedAnterior();
     produtoTradicional = PRODUCTS.find((p) => p.id === 'cafe-tradicional-500-moido') || produtoTradicional;
+    atualizarPreco(produtoTradicional);
   };
 
   document.getElementById('peBtnFrete').addEventListener('click', async () => {

@@ -314,11 +314,18 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   // fixos neste arquivo -- se o preço/peso mudar no catálogo, essa página
   // não pode continuar mostrando o valor antigo. onCatalogLoaded reatualiza
   // caso a tela tenha nascido com o catálogo de emergência (js/products.js).
+  function atualizarPreco(produto) {
+    if (!produto) return;
+    document.getElementById('pcPreco').textContent = 'R$ ' + produto.preco.toFixed(2).replace('.', ',');
+  }
+
   let produtoCaixa = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === 'caixa-drip-coffee-vazia') : null;
+  atualizarPreco(produtoCaixa);
   const onCatalogLoadedAnterior = window.onCatalogLoaded;
   window.onCatalogLoaded = function () {
     if (typeof onCatalogLoadedAnterior === 'function') onCatalogLoadedAnterior();
     produtoCaixa = PRODUCTS.find((p) => p.id === 'caixa-drip-coffee-vazia') || produtoCaixa;
+    atualizarPreco(produtoCaixa);
   };
 
   if (window.fbq) {

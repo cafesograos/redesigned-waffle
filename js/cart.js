@@ -125,16 +125,15 @@ const Cart = {
 
   // Espelha blackFridayBeneficios() do backend (server.js) -- mesma regra
   // aprovada: copo sozinho de R$150 a R$170, frete grátis sozinho de R$170
-  // a R$300, os dois só a partir de R$300 (o 300 é fixo nos dois lados, não
-  // vem de /api/config porque o backend também não manda esse valor —
-  // só minimoCopo/minimoFrete). Só é cosmético: quem decide de verdade o
-  // que entra no pedido é o backend em /api/create-preference.
+  // a R$300, os dois só a partir de R$300. Os 3 valores vêm de /api/config
+  // (BLACK_FRIDAY_CONFIG), nunca fixos aqui -- só é cosmético: quem decide
+  // de verdade o que entra no pedido é o backend em /api/create-preference.
   beneficiosBlackFriday() {
     if (typeof blackFridayAtiva !== 'function' || !blackFridayAtiva() || !BLACK_FRIDAY_CONFIG) return null;
     const valor = Number(this.totalValue().toFixed(2));
-    const { minimoCopo, minimoFrete } = BLACK_FRIDAY_CONFIG;
+    const { minimoCopo, minimoFrete, minimoAmbos } = BLACK_FRIDAY_CONFIG;
     return {
-      copo: (valor >= minimoCopo && valor < minimoFrete) || valor >= 300,
+      copo: (valor >= minimoCopo && valor < minimoFrete) || valor >= minimoAmbos,
       freteGratis: valor >= minimoFrete
     };
   },
@@ -209,15 +208,15 @@ const Cart = {
       } else if (black) {
         progressoEl.hidden = false;
         const valor = this.totalValue();
-        const { minimoCopo, minimoFrete } = BLACK_FRIDAY_CONFIG;
+        const { minimoCopo, minimoFrete, minimoAmbos } = BLACK_FRIDAY_CONFIG;
         let texto, pct;
         if (black.copo && black.freteGratis) {
           texto = '🎉 Copo de brinde + frete grátis garantidos!';
           pct = 100;
         } else if (black.freteGratis) {
-          const faltaCopo = Math.max(0, 300 - valor);
+          const faltaCopo = Math.max(0, minimoAmbos - valor);
           texto = `Frete grátis garantido! Faltam R$ ${faltaCopo.toFixed(2).replace('.', ',')} para o copo de brinde também`;
-          pct = Math.min(100, (valor / 300) * 100);
+          pct = Math.min(100, (valor / minimoAmbos) * 100);
         } else if (black.copo) {
           const faltaFrete = Math.max(0, minimoFrete - valor);
           texto = `Copo de brinde garantido! Faltam R$ ${faltaFrete.toFixed(2).replace('.', ',')} para o frete grátis`;

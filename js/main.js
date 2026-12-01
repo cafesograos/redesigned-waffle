@@ -47,9 +47,9 @@ function blackFridayAtiva() {
 function blackFridayBeneficiosPara(subtotal) {
   if (!blackFridayAtiva() || !BLACK_FRIDAY_CONFIG) return null;
   const valor = Number((Number(subtotal) || 0).toFixed(2));
-  const { minimoCopo, minimoFrete } = BLACK_FRIDAY_CONFIG;
+  const { minimoCopo, minimoFrete, minimoAmbos } = BLACK_FRIDAY_CONFIG;
   return {
-    copo: (valor >= minimoCopo && valor < minimoFrete) || valor >= 300,
+    copo: (valor >= minimoCopo && valor < minimoFrete) || valor >= minimoAmbos,
     freteGratis: valor >= minimoFrete
   };
 }
@@ -76,7 +76,8 @@ function freteGratisMinimo(escopo) {
 function textoBeneficiosBlack() {
   const minimoCopo = BLACK_FRIDAY_CONFIG.minimoCopo.toFixed(0);
   const minimoFrete = BLACK_FRIDAY_CONFIG.minimoFrete.toFixed(0);
-  return `Acima de R$${minimoCopo}: copo de brinde. Acima de R$${minimoFrete}: frete grátis. Acima de R$300: copo + frete grátis juntos!`;
+  const minimoAmbos = BLACK_FRIDAY_CONFIG.minimoAmbos.toFixed(0);
+  return `Acima de R$${minimoCopo}: copo de brinde. Acima de R$${minimoFrete}: frete grátis. Acima de R$${minimoAmbos}: copo + frete grátis juntos!`;
 }
 
 // Barra do topo: "a partir de R$X" usa sempre a faixa mais barata (hoje,
