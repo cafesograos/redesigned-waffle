@@ -1,5 +1,16 @@
 const API_BASE = "https://cafesograos-backend-production.up.railway.app";
 
+// Eventos customizados do funil de carrinho/checkout (pedido do dono,
+// 01/12/2026: quer saber onde exatamente quem visita o site desiste --
+// preencheu CEP mas não nome, chegou a tentar finalizar mas faltou CPF,
+// etc.) -- manda pro GA4 e pro Pixel da Meta, os dois já carregados em
+// toda página do site. Nome em português pra ficar claro direto no
+// relatório do Analytics/Ads Manager, sem precisar traduzir.
+function rastrearFunil(nomeEvento, params) {
+  if (window.gtag) gtag('event', nomeEvento, params || {});
+  if (window.fbq) fbq('trackCustom', nomeEvento, params || {});
+}
+
 let activeFilter = "todos";
 
 const PRODUTO_PAGINA = {
@@ -577,6 +588,15 @@ function openCart() {
   document.getElementById('cartDrawer').classList.add('open');
   document.getElementById('cartOverlay').classList.add('open');
   travarScrollDoBody();
+  // Só a primeira abertura por visita -- abrir/fechar o carrinho várias
+  // vezes (inclusive navegando entre páginas, já que o carrinho persiste)
+  // não deveria contar como vários "entrou no carrinho" no funil.
+  // sessionStorage (não variável solta) porque cada página carrega main.js
+  // do zero -- ver mesma ideia no popup de cadastro, logo abaixo.
+  if (!sessionStorage.getItem('funil_carrinho_aberto_enviado')) {
+    sessionStorage.setItem('funil_carrinho_aberto_enviado', '1');
+    rastrearFunil('funil_carrinho_aberto');
+  }
 }
 function closeCart() {
   document.getElementById('cartDrawer').classList.remove('open');
@@ -678,6 +698,12 @@ async function calcularFreteCep() {
     document.getElementById('inEndereco').value = endereco.logradouro || '';
     document.getElementById('inBairroCidade').value = `${endereco.bairro}, ${endereco.localidade}/${endereco.uf}`;
     document.getElementById('enderecoFields').hidden = false;
+    // Só a primeira vez por visita -- recalcular o mesmo CEP de novo (ou
+    // trocar de página com o carrinho aberto) não deveria contar de novo.
+    if (!sessionStorage.getItem('funil_cep_calculado_enviado')) {
+      sessionStorage.setItem('funil_cep_calculado_enviado', '1');
+      rastrearFunil('funil_cep_calculado', { cep_uf: endereco.uf });
+    }
     const freteTexto = frete.valor === 0 ? t('msg_frete_gratis') : 'R$ ' + frete.valor.toFixed(2).replace('.', ',');
     statusEl.textContent = t('msg_frete_resultado', { frete: freteTexto, prazo: frete.prazoDias });
 
@@ -785,7 +811,32 @@ function mostrarErroCheckout(msg, focusId) {
   avisoEl.textContent = msg;
   avisoEl.hidden = false;
   if (focusId) document.getElementById(focusId)?.focus();
+  // Cada chamada daqui é um motivo concreto de quem tentou finalizar e não
+  // conseguiu (frete não calculado, campo vazio, e-mail/CPF inválido) --
+  // isso é o dado que o dono quer pro tráfego pago: onde exatamente a
+  // pessoa desiste bem na hora de comprar.
+  rastrearFunil('funil_checkout_bloqueado', { campo: focusId || 'desconhecido' });
 }
+
+// Marca cada campo do checkout como "preenchido" só na primeira vez que sai
+// dele com algum valor -- sem isso (ex: disparar em todo "input") gera um
+// evento por letra digitada, inútil pro funil que o dono quer ver.
+// sessionStorage (não um Set solto) pela mesma razão do carrinho/CEP acima:
+// sobrevive a trocar de página sem contar nome/e-mail/etc. de novo.
+function rastrearCampoPreenchidoAoSair(inputId, nomeCampo) {
+  const chave = `funil_campo_${nomeCampo}_enviado`;
+  document.getElementById(inputId)?.addEventListener('blur', (e) => {
+    if (sessionStorage.getItem(chave)) return;
+    if (!e.target.value.trim()) return;
+    sessionStorage.setItem(chave, '1');
+    rastrearFunil('funil_campo_preenchido', { campo: nomeCampo });
+  });
+}
+rastrearCampoPreenchidoAoSair('inNome', 'nome');
+rastrearCampoPreenchidoAoSair('inEmail', 'email');
+rastrearCampoPreenchidoAoSair('inTelefone', 'telefone');
+rastrearCampoPreenchidoAoSair('inCpf', 'cpf');
+rastrearCampoPreenchidoAoSair('inNumero', 'numero');
 function esconderErroCheckout() {
   erroCheckoutAtivo = false;
   const avisoEl = document.getElementById('cartAvisoFrete');
@@ -794,7 +845,21 @@ function esconderErroCheckout() {
   if (Cart.frete) avisoEl.hidden = true;
 }
 
+let checkoutEmAndamento = false;
 document.getElementById('checkoutBtn').addEventListener('click', async () => {
+  // Clique duplo rodava a validação duas vezes antes do botão desabilitar
+  // (só desabilita depois de validar) -- sem essa trava, um campo faltando
+  // contava duas vezes no funil pro mesmo clique.
+  if (checkoutEmAndamento) return;
+  checkoutEmAndamento = true;
+  try {
+    await finalizarCheckout();
+  } finally {
+    checkoutEmAndamento = false;
+  }
+});
+
+async function finalizarCheckout() {
   const btn = document.getElementById('checkoutBtn');
 
   const nome = document.getElementById('inNome').value.trim();
@@ -870,7 +935,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
     btn.disabled = false;
     btn.textContent = t('cart_checkout_btn');
   }
-});
+}
 
 // Busca o catálogo real no backend (fonte da verdade); se falhar, segue com
 // o catálogo local de js/products.js pra loja não ficar fora do ar.
