@@ -166,7 +166,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
       <button type="button" class="btn btn-primary" id="qceVerResultado" disabled data-i18n="qce_btn_ver_resultado">Ver minha recomendação</button>
     </div>
 
-    <aside class="qce-comparativo">
+    <aside class="qce-comparativo" hidden>
       <h3 data-i18n="qce_comparativo_title">Tradicional ou Especial: comparativo honesto</h3>
       <p data-i18n="qce_comparativo_text">Se você bebe café com leite, bem forte ou várias vezes ao dia, o Tradicional já entrega o que você precisa, com ótimo custo-benefício. O Especial compensa quando você bebe puro e quer perceber mais nuance de sabor. Nesse caso, a diferença de preço se justifica pela experiência. Nenhuma das duas opções é "melhor" de verdade: é sobre o que combina com o seu momento.</p>
     </aside>
@@ -403,7 +403,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     renderizarResultado();
 
     quizEl.hidden = true;
-    comparativoEl.hidden = true;
+    comparativoEl.hidden = false;
     resultadoEl.hidden = false;
     resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -414,7 +414,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     btnVer.disabled = true;
     resultadoEl.hidden = true;
     quizEl.hidden = false;
-    comparativoEl.hidden = false;
+    comparativoEl.hidden = true;
   });
 
   // window.onLanguageChange (definida em main.js) já redesenha produtos,

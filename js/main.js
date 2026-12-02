@@ -1234,11 +1234,17 @@ carregarCatalogo();
     }
   });
 
-  // Pequeno atraso pra não competir com o carregamento inicial da página.
+  // Atraso maior (6s) pra pessoa ver a página antes do popup -- 1.2s
+  // (valor antigo) competia direto com a primeira impressão: quem acabou
+  // de chegar de um anúncio via o formulário antes de ler a headline.
   // Marca "já mostrou nessa sessão" no instante que abre -- não só quando
   // fecha -- pra nunca reaparecer de novo navegando pra outra página, nem
   // que a pessoa saia sem interagir com o popup.
-  if (!localStorage.getItem(CADASTRADO_KEY) && !sessionStorage.getItem(JA_MOSTROU_SESSAO_KEY)) {
+  // Não mostra na página do quiz ("Qual café é o seu?") -- lá a pessoa já
+  // clicou pra fazer algo interativo, interromper com outro formulário por
+  // cima anula o propósito de ter o quiz.
+  const ehPaginaDoQuiz = location.pathname.endsWith('/qual-cafe-escolher.html');
+  if (!ehPaginaDoQuiz && !localStorage.getItem(CADASTRADO_KEY) && !sessionStorage.getItem(JA_MOSTROU_SESSAO_KEY)) {
     setTimeout(() => {
       // Esse popup oferece o brinde de boas-vindas (Drip Coffee + cashback),
       // que fica pausado durante a Black pra não confundir com o copo/frete
@@ -1250,7 +1256,7 @@ carregarCatalogo();
         overlay.classList.add('open');
         sessionStorage.setItem(JA_MOSTROU_SESSAO_KEY, '1');
       });
-    }, 1200);
+    }, 6000);
   }
 })();
 

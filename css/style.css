@@ -127,6 +127,15 @@ a { text-decoration: none; color: inherit; }
   white-space: nowrap;
 }
 .btn-whatsapp-nav:hover { background: var(--laranja-dark); }
+/* Entre esse breakpoint e os 800px onde o menu já virava hambúrguer, o nav
+   completo + esse botão + carrinho não cabiam numa linha só e o texto
+   "Pedir no WhatsApp" ficava cortado na borda da tela (bug achado numa
+   varredura de design, 01/12/2026). Esconde o botão um pouco antes -- a
+   bolha flutuante de WhatsApp (sempre visível, canto da tela) já cobre essa
+   ação, então não perde nada escondendo o texto do header mais cedo. */
+@media (max-width: 1140px) {
+  .btn-whatsapp-nav { display: none; }
+}
 .mobile-nav-whatsapp { display: none; }
 .menu-toggle {
   display: none; background: none; border: none; color: #fff; cursor: pointer;
