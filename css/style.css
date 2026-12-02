@@ -92,6 +92,14 @@ a { text-decoration: none; color: inherit; }
 .header-inner {
   display: flex; align-items: center; justify-content: space-between;
   height: 128px; gap: 32px;
+  /* O conteúdo de verdade (logo + nav + botão WhatsApp + carrinho) precisa
+     de ~1300px pra caber numa linha só, mas .container trava em 1120px --
+     sem isso, o carrinho estourava pra fora da tela em QUALQUER desktop
+     largo (não é sobre a largura da janela, o container nunca passa de
+     1120px) -- medido direto no navegador, 01/12/2026, depois de um reporte
+     de bug do dono com print. Sobrescreve o max-width de .container só
+     aqui, mantendo center via margin:auto herdado. */
+  max-width: 1360px;
 }
 .logo { display: flex; align-items: center; }
 .logo-img { height: 92px; width: auto; }
@@ -127,13 +135,15 @@ a { text-decoration: none; color: inherit; }
   white-space: nowrap;
 }
 .btn-whatsapp-nav:hover { background: var(--laranja-dark); }
-/* Entre esse breakpoint e os 800px onde o menu já virava hambúrguer, o nav
-   completo + esse botão + carrinho não cabiam numa linha só e o texto
-   "Pedir no WhatsApp" ficava cortado na borda da tela (bug achado numa
-   varredura de design, 01/12/2026). Esconde o botão um pouco antes -- a
+/* .header-inner só chega nos 1360px de largura de verdade (ver max-width
+   logo acima) quando a tela é larga o bastante -- abaixo disso o conteúdo
+   com esse botão (logo + nav + botão + carrinho, ~1305px) não cabe de novo
+   (2ª rodada de medição, 01/12/2026, depois do primeiro número -- 1140px --
+   ter sido insuficiente e o carrinho ter cortado num relato do dono com
+   print). Esconde o botão até a tela ter espaço de sobra de verdade -- a
    bolha flutuante de WhatsApp (sempre visível, canto da tela) já cobre essa
-   ação, então não perde nada escondendo o texto do header mais cedo. */
-@media (max-width: 1140px) {
+   ação, então não perde nada escondendo o texto do header até lá. */
+@media (max-width: 1360px) {
   .btn-whatsapp-nav { display: none; }
 }
 .mobile-nav-whatsapp { display: none; }
@@ -849,27 +859,18 @@ a { text-decoration: none; color: inherit; }
 .pe-avaliacao-card .pe-data { font-size: 12px; color: #a89a92; margin-left: 6px; }
 .pe-avaliacao-card p { font-size: 14px; color: var(--text-soft); margin-top: 6px; }
 
-@media (max-width: 800px) {
-  /* Texto mais comprido que o botão de idioma/menu sobrando ao lado --
-     reduz o tamanho só no mobile pra caber em 2 linhas em telas de 390px
-     (ver tarefa 2 da auditoria de 29/10/2026). */
-  .announce-bar { font-size: 11px; padding: 8px 10px; letter-spacing: normal; line-height: 1.35; }
-  .qce-resultado-card { flex-direction: column; }
-  .qce-resultado-img { flex-basis: auto; width: 140px; height: 140px; margin: 0 auto; }
-  .qce-layout { grid-template-columns: 1fr; }
-  .hero { padding: 56px 0; min-height: 320px; background-image: linear-gradient(rgba(33,23,20,.85), rgba(33,23,20,.85)), url('../assets/plantacao-real-hero-mobile.jpg'); }
-  .hero-text { text-align: center; margin: 0 auto; }
-  .hero-sub { margin-left: auto; margin-right: auto; }
-  .btn-whatsapp-nav { display: none; }
+/* Colapsa o menu completo (não só as categorias) pro hambúrguer bem antes
+   do breakpoint de celular (800px) -- medido direto no navegador,
+   01/12/2026, depois de um reporte de bug do dono com print: entre 801px e
+   ~1160px o nav completo (623px) + logo + carrinho não cabem numa linha só
+   (precisa de ~1108px, mas o container às vezes tem bem menos que isso
+   disponível), e o ícone do carrinho ficava cortado/escondido. Separado do
+   bloco de 800px abaixo porque esse outro bloco cuida de ajuste cosmético
+   (texto menor, imagem de hero mobile, etc.) que não faz sentido ainda
+   numa tela de tablet/notebook estreito -- só o problema de espaço do
+   cabeçalho precisa resolver mais cedo. */
+@media (max-width: 1160px) {
   .menu-toggle { display: flex; }
-  .header-inner { padding: 0 14px; }
-  .header-actions { gap: 8px; }
-  .lang-switch { gap: 0; }
-  /* Largura é curta demais pra 5 idiomas lado a lado (~26px cada no máximo);
-     compensa a altura via padding pra chegar perto do alvo de toque de 44px. */
-  .lang-btn { padding: 12px 4px; font-size: 11px; }
-  #langSelect { padding: 12px 18px 12px 6px; font-size: 11px; }
-  .cart-toggle span:not(#cartCount) { display: none; }
   .main-nav {
     display: flex; flex-direction: column;
     position: fixed; top: 88px; left: 0; right: 0; z-index: 60;
@@ -882,20 +883,19 @@ a { text-decoration: none; color: inherit; }
   .main-nav a { padding: 22px 24px; font-size: 17px; border-top: 1px solid rgba(255,255,255,.1); }
   .main-nav a.nav-rastrear { margin-left: 0; padding-left: 24px; border-left: none; }
   .mobile-nav-whatsapp { display: block; color: var(--laranja) !important; font-weight: 700; }
-  .header-inner { height: 88px; }
-  .logo-img { height: 68px; }
-  /* A faixa de categorias agora mora dentro do menu hambúrguer no mobile
-     (ver ajustarPosicaoCategoryStrip em main.js) -- vira lista vertical
-     igual o resto do menu, em vez da fileira de pastilhas que só fazia
-     sentido como barra fixa abaixo do header. */
+  /* A faixa de categorias mora dentro do menu hambúrguer sempre que ele
+     existe (ver ajustarPosicaoCategoryStrip em main.js) -- vira lista
+     vertical igual o resto do menu, em vez da fileira de pastilhas que só
+     fazia sentido como barra fixa abaixo do header. */
   .category-strip {
     display: flex; flex-direction: column; gap: 0;
     padding: 0; border-top: none; justify-content: flex-start;
   }
   .category-trigger { display: block; padding: 22px 24px; font-size: 17px; border-top: 1px solid rgba(255,255,255,.1); }
-  /* No celular não tem hover -- o dropdown vira acordeão: o primeiro toque
-     no item abre a lista embaixo dele mesmo (sem flutuar por cima de nada),
-     o segundo toque (ou tocar num produto da lista) navega de verdade. */
+  /* Sem hover disponível em touch -- o dropdown vira acordeão: o primeiro
+     toque no item abre a lista embaixo dele mesmo (sem flutuar por cima de
+     nada), o segundo toque (ou tocar num produto da lista) navega de
+     verdade. */
   .category-dropdown {
     position: static; transform: none; margin-top: 0; min-width: 0; width: 100%;
     box-shadow: none; border: none; background: transparent; padding: 0;
@@ -904,6 +904,29 @@ a { text-decoration: none; color: inherit; }
   }
   .category-item.open .category-dropdown { max-height: 320px; pointer-events: auto; margin-top: 6px; }
   .category-dropdown a { padding: 10px 24px 10px 36px; display: block; color: rgba(255,255,255,.65); }
+}
+
+@media (max-width: 800px) {
+  /* Texto mais comprido que o botão de idioma/menu sobrando ao lado --
+     reduz o tamanho só no mobile pra caber em 2 linhas em telas de 390px
+     (ver tarefa 2 da auditoria de 29/10/2026). */
+  .announce-bar { font-size: 11px; padding: 8px 10px; letter-spacing: normal; line-height: 1.35; }
+  .qce-resultado-card { flex-direction: column; }
+  .qce-resultado-img { flex-basis: auto; width: 140px; height: 140px; margin: 0 auto; }
+  .qce-layout { grid-template-columns: 1fr; }
+  .hero { padding: 56px 0; min-height: 320px; background-image: linear-gradient(rgba(33,23,20,.85), rgba(33,23,20,.85)), url('../assets/plantacao-real-hero-mobile.jpg'); }
+  .hero-text { text-align: center; margin: 0 auto; }
+  .hero-sub { margin-left: auto; margin-right: auto; }
+  .header-inner { padding: 0 14px; }
+  .header-actions { gap: 8px; }
+  .lang-switch { gap: 0; }
+  /* Largura é curta demais pra 5 idiomas lado a lado (~26px cada no máximo);
+     compensa a altura via padding pra chegar perto do alvo de toque de 44px. */
+  .lang-btn { padding: 12px 4px; font-size: 11px; }
+  #langSelect { padding: 12px 18px 12px 6px; font-size: 11px; }
+  .cart-toggle span:not(#cartCount) { display: none; }
+  .header-inner { height: 88px; }
+  .logo-img { height: 68px; }
   /* Sem wrap: no mobile a pastilha da direita (ex. "Café Moído") podia cair
      bem embaixo do botão flutuante do WhatsApp (fixo no canto), ficando
      parcialmente encoberta. Rolagem horizontal evita esse ponto de colisão

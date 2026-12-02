@@ -259,7 +259,12 @@ function ajustarPosicaoCategoryStrip() {
   const mainNav = document.getElementById('mainNav');
   const headerInner = document.querySelector('.header-inner');
   if (!strip || !mainNav || !headerInner) return;
-  const ehMobile = window.matchMedia('(max-width: 800px)').matches;
+  // Mesmo breakpoint de 1160px do menu hambúrguer em css/style.css -- o
+  // hambúrguer entra bem antes dos 800px de "celular" (ver comentário lá),
+  // então a categoria precisa seguir pro mesmo lugar na mesma hora, senão
+  // ela ficava flutuando sozinha na barra antiga enquanto o resto do menu
+  // já tinha virado hambúrguer.
+  const ehMobile = window.matchMedia('(max-width: 1160px)').matches;
   if (ehMobile && strip.parentElement !== mainNav) {
     mainNav.prepend(strip);
   } else if (!ehMobile && strip.parentElement !== headerInner.parentElement) {
