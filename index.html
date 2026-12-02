@@ -203,8 +203,13 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   <div class="container">
     <h2 data-i18n="produtos_title">Nossos cafés</h2>
     <p class="section-sub" data-i18n="produtos_subtitle">Grãos selecionados, torras variadas, do suave ao intenso.</p>
+    <div class="produtos-busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="buscaProdutos" data-i18n-placeholder="busca_placeholder" placeholder="Buscar um café..." aria-label="Buscar produto">
+    </div>
     <div class="filter-pills" id="filterPills"></div>
     <div class="produtos-carrossel">
+      <p class="produtos-busca-vazia" id="produtosBuscaVazia" hidden data-i18n="busca_sem_resultado">Nenhum café encontrado com esse nome. Tente outra palavra.</p>
       <!-- Produtos escritos direto no HTML (não só montados por JS), pra
            aparecer pra robô de busca e visitante com JavaScript desativado.
            Dados batem com GET /api/produtos (fonte única de preço/peso) --
@@ -218,6 +223,10 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           <div class="produto-info">
             <h3>Café Tradicional 500g</h3>
             <p>O parceiro do seu dia a dia: torra encorpada, para um café forte e constante, sem perder a qualidade. 100% arábica, moído. 500g.</p>
+            <div class="produto-intensidade" data-i18n-title="intensidade_tooltip" title="Quão forte e encorpado é o café, numa escala de 1 a 10 — não é sobre qualidade, é sobre perfil de sabor.">
+              <span class="produto-intensidade-label" data-i18n="intensidade_label">Intensidade</span>
+              <span class="produto-intensidade-dots"><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot"></span></span>
+            </div>
             <a href="cafe-tradicional-500g.html" class="produto-ficha-link" data-i18n="produto_ver_ficha">Ver ficha completa →</a>
             <div class="produto-footer">
               <div class="produto-precos">
@@ -238,6 +247,10 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           <div class="produto-info">
             <h3>Café Especial 500g: Grãos</h3>
             <p>Nosso café mais sofisticado: 84 pontos na escala SCA, avaliado pela Coopercitrus. Aroma de caramelo, chocolate e nozes, com sabor de chocolate ao leite, caramelo e nozes. Acidez média baixa, corpo médio alto e finalização média alta. 100% arábica, em grãos. 500g.</p>
+            <div class="produto-intensidade" data-i18n-title="intensidade_tooltip" title="Quão forte e encorpado é o café, numa escala de 1 a 10 — não é sobre qualidade, é sobre perfil de sabor.">
+              <span class="produto-intensidade-label" data-i18n="intensidade_label">Intensidade</span>
+              <span class="produto-intensidade-dots"><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot"></span><span class="intensidade-dot"></span></span>
+            </div>
             <a href="cafe-especial-500g.html?sku=cafe-especial-500-grao" class="produto-ficha-link" data-i18n="produto_ver_ficha">Ver ficha completa →</a>
             <div class="produto-footer">
               <div class="produto-precos">
@@ -258,6 +271,10 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           <div class="produto-info">
             <h3>Café Especial 500g: Moído</h3>
             <p>Nosso café mais sofisticado: 84 pontos na escala SCA, avaliado pela Coopercitrus. Aroma de caramelo, chocolate e nozes, com sabor de chocolate ao leite, caramelo e nozes. Acidez média baixa, corpo médio alto e finalização média alta. 100% arábica, moído. 500g.</p>
+            <div class="produto-intensidade" data-i18n-title="intensidade_tooltip" title="Quão forte e encorpado é o café, numa escala de 1 a 10 — não é sobre qualidade, é sobre perfil de sabor.">
+              <span class="produto-intensidade-label" data-i18n="intensidade_label">Intensidade</span>
+              <span class="produto-intensidade-dots"><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot cheio"></span><span class="intensidade-dot"></span><span class="intensidade-dot"></span></span>
+            </div>
             <a href="cafe-especial-500g.html?sku=cafe-especial-500-moido" class="produto-ficha-link" data-i18n="produto_ver_ficha">Ver ficha completa →</a>
             <div class="produto-footer">
               <div class="produto-precos">

@@ -12,6 +12,12 @@ function rastrearFunil(nomeEvento, params) {
 }
 
 let activeFilter = "todos";
+let searchQuery = "";
+// Tira acento pra comparar ("cafe" acha "café") -- erro de digitação comum
+// em busca em português, sem acento no teclado ou no celular.
+function normalizarBusca(s) {
+  return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
 
 const PRODUTO_PAGINA = {
   'cafe-tradicional-500-moido': 'cafe-tradicional-500g.html',
@@ -294,6 +300,18 @@ function renderFilterPills() {
   `).join('');
 }
 
+// Busca da vitrine: filtra junto com a categoria ativa (ver renderProducts).
+// Rastreia só a primeira vez que a pessoa usa a busca por visita -- não tem
+// por que mandar um evento por letra digitada.
+document.getElementById('buscaProdutos')?.addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderProducts();
+  if (searchQuery.trim() && !sessionStorage.getItem('funil_busca_usada_enviado')) {
+    sessionStorage.setItem('funil_busca_usada_enviado', '1');
+    rastrearFunil('funil_busca_usada');
+  }
+});
+
 function priceHtml(p) {
   if (p.precoOriginal) {
     const desconto = Math.round((1 - p.preco / p.precoOriginal) * 100);
@@ -330,6 +348,26 @@ function textoDoBadge(p) {
   return p.badge === 'mais_vendido' ? t('selo_mais_vendido') : p.badge;
 }
 
+// Pontinhos de intensidade (1-10, comprimido em 5 pontos -- ver campo
+// "intensidade" no catálogo). Só produtos com torra conhecida (Tradicional/
+// Especial) têm esse campo; o resto do catálogo (Drip Coffee, kits,
+// acessórios) não mostra nada, em vez de inventar um número sem base real.
+function intensidadeHtml(p) {
+  if (p.intensidade == null) return '';
+  const pontos = 5;
+  const cheios = Math.round((p.intensidade / 10) * pontos);
+  let bolinhas = '';
+  for (let i = 0; i < pontos; i++) {
+    bolinhas += `<span class="intensidade-dot${i < cheios ? ' cheio' : ''}"></span>`;
+  }
+  return `
+    <div class="produto-intensidade" title="${escapeHtml(t('intensidade_tooltip'))}">
+      <span class="produto-intensidade-label">${escapeHtml(t('intensidade_label'))}</span>
+      <span class="produto-intensidade-dots">${bolinhas}</span>
+    </div>
+  `;
+}
+
 // Renderiza a vitrine de produtos, respeitando o filtro ativo. Os produtos
 // já vêm escritos no HTML (ver index.html) pra aparecer com JavaScript
 // desativado -- em vez de recriar os cards do zero a cada chamada, isso
@@ -360,6 +398,7 @@ function montarCardProdutoHtml(p) {
       <div class="produto-info">
         <h3>${nome}</h3>
         <p>${descricao}</p>
+        ${intensidadeHtml(p)}
         ${PRODUTO_PAGINA[p.id] ? `<a href="${escapeHtml(PRODUTO_PAGINA[p.id])}?sku=${id}" class="produto-ficha-link">${escapeHtml(t('produto_ver_ficha'))}</a>` : ''}
         <p class="produto-kit-black-info" hidden></p>
         <div class="produto-footer">
@@ -377,9 +416,13 @@ function montarCardProdutoHtml(p) {
 function renderProducts() {
   const grid = document.getElementById('produtosGrid');
   if (!grid) return;
-  const items = activeFilter === "todos"
+  const porCategoria = activeFilter === "todos"
     ? PRODUCTS
     : PRODUCTS.filter(p => (p.categorias || []).includes(activeFilter));
+  const buscaNormalizada = normalizarBusca(searchQuery);
+  const items = !buscaNormalizada ? porCategoria : porCategoria.filter((p) =>
+    normalizarBusca(`${nomeProduto(p)} ${descricaoProduto(p)}`).includes(buscaNormalizada)
+  );
   const idsVisiveis = new Set(items.map((p) => p.id));
   const idsCatalogoAtual = new Set(PRODUCTS.map((p) => p.id));
 
@@ -453,6 +496,16 @@ function renderProducts() {
       badgeEl.remove();
     }
 
+    // Intensidade -- mesma lição do badge/preço acima.
+    let intensidadeEl = card.querySelector('.produto-intensidade');
+    if (p.intensidade != null) {
+      const novoHtml = intensidadeHtml(p).trim();
+      if (intensidadeEl) intensidadeEl.outerHTML = novoHtml;
+      else if (descEl) descEl.insertAdjacentHTML('afterend', novoHtml);
+    } else if (intensidadeEl) {
+      intensidadeEl.remove();
+    }
+
     // Combo da Black: só os 4 combos que já existem (badge "Combo" no
     // catálogo), não todo item de "kits" -- pedido do dono, não inventar
     // combo novo. Reavaliado toda vez que renderProducts() roda de novo
@@ -484,6 +537,9 @@ function renderProducts() {
       if (kitInfoEl) kitInfoEl.hidden = true;
     }
   });
+
+  const buscaVaziaEl = document.getElementById('produtosBuscaVazia');
+  if (buscaVaziaEl) buscaVaziaEl.hidden = items.length > 0;
 }
 
 document.addEventListener('click', (e) => {
