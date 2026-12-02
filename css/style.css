@@ -246,7 +246,7 @@ a { text-decoration: none; color: inherit; }
 /* Comece por aqui */
 .comece-por-aqui { padding: 56px 0; background: var(--white); }
 .comece-por-aqui h2 { margin-bottom: 28px; }
-.comece-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.comece-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
 .comece-card {
   display: block; background: #F7F5F4; border-radius: var(--radius);
   border: 1px solid #ecdfc9; padding: 22px 18px; text-align: center;
