@@ -155,6 +155,14 @@ const Cart = {
     const itemsEl = document.getElementById('cartItems');
     itemsEl.innerHTML = '';
 
+    // Mesmo escape usado nos cards da vitrine (ver escapeHtml em main.js) --
+    // hoje o catálogo não vem de input de cliente, mas o carrinho é a única
+    // tela que ainda montava esse HTML sem escapar nada. Guard contra
+    // main.js não ter carregado (ver nomeProduto abaixo, mesma razão);
+    // compartilhado pelos itens normais e pela linha de brinde da Black
+    // Friday mais abaixo, pra não duplicar o mesmo fallback duas vezes.
+    const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+
     if (count === 0) {
       itemsEl.innerHTML = `<p class="cart-empty">${t('cart_empty')}</p>`;
     } else {
@@ -162,10 +170,6 @@ const Cart = {
         const p = PRODUCTS.find(p => p.id === id);
         if (!p) return;
         const nome = typeof nomeProduto === 'function' ? nomeProduto(p) : p.nome;
-        // Mesmo escape usado nos cards da vitrine (ver escapeHtml em main.js)
-        // -- hoje o catálogo não vem de input de cliente, mas o carrinho é a
-        // única tela que ainda montava esse HTML sem escapar nada.
-        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
         const nomeEsc = esc(nome);
         const idEsc = esc(id);
         const row = document.createElement('div');
@@ -179,7 +183,7 @@ const Cart = {
           <div class="cart-item-qty">
             <button class="qty-btn" data-action="dec" data-id="${idEsc}">−</button>
             <span>${qty}</span>
-            <button class="qty-btn" data-action="inc" data-id="${idEsc}"${qty >= CART_MAX_QTY ? ' disabled title="Quantidade máxima por item: 50"' : ''}>+</button>
+            <button class="qty-btn" data-action="inc" data-id="${idEsc}"${qty >= CART_MAX_QTY ? ` disabled title="${t('cart_qty_max_title', { max: CART_MAX_QTY })}"` : ''}>+</button>
           </div>
         `;
         itemsEl.appendChild(row);
@@ -190,11 +194,13 @@ const Cart = {
       if (black && black.copo) {
         const giftRow = document.createElement('div');
         giftRow.className = 'cart-item cart-item-brinde';
+        const copoProduto = PRODUCTS.find((p) => p.id === 'copo-termico-350');
+        const nomeCopo = copoProduto && typeof nomeProduto === 'function' ? nomeProduto(copoProduto) : (copoProduto ? copoProduto.nome : t('copo_nome_fallback'));
         giftRow.innerHTML = `
           <div class="cart-item-thumb"></div>
           <div class="cart-item-info">
-            <strong>Copo Café Só Grãos 350ml</strong>
-            <span>🎁 Brinde Black Friday — R$ 0,00</span>
+            <strong>${esc(nomeCopo)}</strong>
+            <span>${esc(t('black_brinde_copo_label'))}</span>
           </div>
         `;
         itemsEl.appendChild(giftRow);
@@ -211,19 +217,19 @@ const Cart = {
         const { minimoCopo, minimoFrete, minimoAmbos } = BLACK_FRIDAY_CONFIG;
         let texto, pct;
         if (black.copo && black.freteGratis) {
-          texto = '🎉 Copo de brinde + frete grátis garantidos!';
+          texto = t('black_progresso_ambos');
           pct = 100;
         } else if (black.freteGratis) {
-          const faltaCopo = Math.max(0, minimoAmbos - valor);
-          texto = `Frete grátis garantido! Faltam R$ ${faltaCopo.toFixed(2).replace('.', ',')} para o copo de brinde também`;
+          const faltaCopo = Math.max(0, minimoAmbos - valor).toFixed(2).replace('.', ',');
+          texto = t('black_progresso_so_frete', { falta: faltaCopo });
           pct = Math.min(100, (valor / minimoAmbos) * 100);
         } else if (black.copo) {
-          const faltaFrete = Math.max(0, minimoFrete - valor);
-          texto = `Copo de brinde garantido! Faltam R$ ${faltaFrete.toFixed(2).replace('.', ',')} para o frete grátis`;
+          const faltaFrete = Math.max(0, minimoFrete - valor).toFixed(2).replace('.', ',');
+          texto = t('black_progresso_so_copo', { falta: faltaFrete });
           pct = Math.min(100, (valor / minimoFrete) * 100);
         } else {
-          const faltaCopo = Math.max(0, minimoCopo - valor);
-          texto = `Faltam R$ ${faltaCopo.toFixed(2).replace('.', ',')} para ganhar o copo Café Só Grãos de brinde`;
+          const faltaCopo = Math.max(0, minimoCopo - valor).toFixed(2).replace('.', ',');
+          texto = t('black_progresso_nenhum', { falta: faltaCopo });
           pct = Math.min(100, (valor / minimoCopo) * 100);
         }
         document.getElementById('cartFreteProgressoTexto').textContent = texto;

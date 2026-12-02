@@ -34,6 +34,7 @@ let PRODUCTS = [
     precoOriginal: 22.00,
     categorias: ['tradicional'],
     pesoGramas: 280,
+    pesoExibicaoGramas: 250, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-tradicional-250.jpg',
     imgs: ['assets/produto-tradicional-250.jpg']
   },
@@ -55,6 +56,7 @@ let PRODUCTS = [
     categorias: ['kits'],
     badge: 'Kit',
     pesoGramas: 400,
+    pesoExibicaoGramas: 250, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-tradicional-250-copo.jpg',
     imgs: ['assets/produto-tradicional-250-copo.jpg']
   },
@@ -94,6 +96,7 @@ let PRODUCTS = [
     precoOriginal: 33.00,
     categorias: ['tradicional'],
     pesoGramas: 550,
+    pesoExibicaoGramas: 500, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-tradicional-500.jpg',
     imgs: ['assets/produto-tradicional-500.jpg']
   },
@@ -114,6 +117,7 @@ let PRODUCTS = [
     precoOriginal: 66.00,
     categorias: ['tradicional'],
     pesoGramas: 1050,
+    pesoExibicaoGramas: 1000, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-tradicional-500.jpg',
     imgs: ['assets/produto-tradicional-500.jpg']
   },
@@ -135,6 +139,7 @@ let PRODUCTS = [
     categorias: ['especial'],
     badge: '84 SCA',
     pesoGramas: 550,
+    pesoExibicaoGramas: 500, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-especial-500.jpg',
     imgs: ['assets/produto-especial-500.jpg', 'assets/laudo-cafe-especial.jpg']
   },
@@ -156,6 +161,7 @@ let PRODUCTS = [
     categorias: ['especial'],
     badge: '84 SCA',
     pesoGramas: 1050,
+    pesoExibicaoGramas: 1000, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-especial-500.jpg',
     imgs: ['assets/produto-especial-500.jpg', 'assets/laudo-cafe-especial.jpg']
   },
@@ -177,6 +183,7 @@ let PRODUCTS = [
     categorias: ['especial'],
     badge: '84 SCA',
     pesoGramas: 550,
+    pesoExibicaoGramas: 500, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-especial-500.jpg',
     imgs: ['assets/produto-especial-500.jpg', 'assets/laudo-cafe-especial.jpg']
   },
@@ -198,16 +205,17 @@ let PRODUCTS = [
     categorias: ['especial'],
     badge: '84 SCA',
     pesoGramas: 1050,
+    pesoExibicaoGramas: 1000, // peso liquido anunciado (pesoGramas acima inclui embalagem, e e so pra frete)
     img: 'assets/produto-especial-500.jpg',
     imgs: ['assets/produto-especial-500.jpg', 'assets/laudo-cafe-especial.jpg']
   },
   {
     id: 'drip-coffee-caixa-10',
-    nome: 'Drip Coffee: Caixa com 10',
-    nome_en: 'Drip Coffee: Box of 10',
-    nome_es: 'Drip Coffee: Caja con 10',
-    nome_fr: 'Drip Coffee: Boîte de 10',
-    nome_zh: 'Drip Coffee：10包装',
+    nome: 'Drip Coffee',
+    nome_en: 'Drip Coffee',
+    nome_es: 'Drip Coffee',
+    nome_fr: 'Drip Coffee',
+    nome_zh: 'Drip Coffee',
     descricao: 'Café coado sem complicação: a praticidade do sachê individual, sem abrir mão do sabor. 100% arábica. Caixa com 10 unidades.',
     descricao_en: 'Hassle-free filter coffee: the convenience of an individual sachet, without giving up flavor. 100% arabica. Box of 10.',
     descricao_es: 'Café filtrado sin complicaciones: la practicidad del sobre individual, sin renunciar al sabor. 100% arábica. Caja con 10 unidades.',

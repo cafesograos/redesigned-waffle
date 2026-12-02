@@ -84,17 +84,33 @@ function freteGratisMinimo(escopo) {
   return faixa ? faixa.minimo : null;
 }
 
-// Frase única explicando as 3 faixas da Black, usada na barra do topo e no
-// banner -- escrita pra deixar claro que copo e frete são faixas SEPARADAS
-// (R$170-300 só tem frete, sem copo) e que os dois juntos só valem a partir
-// de R$300. A versão anterior ("copo a partir de R$150 e frete a partir de
-// R$170") lia como se os dois valessem juntos desde R$150/170, o que não é
-// verdade -- gerou reclamação de confusão.
+// Os 3 valores formatados (sem casa decimal) usados na frase de benefícios
+// da Black, compartilhados pelas duas versões da frase abaixo -- pra só ter
+// um lugar pra mudar o formato (ex. se um dia precisar de casa decimal).
+function _blackFridayLimitesFormatados() {
+  return {
+    minimoCopo: BLACK_FRIDAY_CONFIG.minimoCopo.toFixed(0),
+    minimoFrete: BLACK_FRIDAY_CONFIG.minimoFrete.toFixed(0),
+    minimoAmbos: BLACK_FRIDAY_CONFIG.minimoAmbos.toFixed(0)
+  };
+}
+
+// Frase única explicando as 3 faixas da Black, usada na barra do topo (só
+// português, ver atualizarAnnounceBar abaixo) e no banner (traduzido, ver
+// textoBeneficiosBlackI18n) -- escrita pra deixar claro que copo e frete são
+// faixas SEPARADAS (R$170-300 só tem frete, sem copo) e que os dois juntos só
+// valem a partir de R$300. A versão anterior ("copo a partir de R$150 e
+// frete a partir de R$170") lia como se os dois valessem juntos desde
+// R$150/170, o que não é verdade -- gerou reclamação de confusão.
 function textoBeneficiosBlack() {
-  const minimoCopo = BLACK_FRIDAY_CONFIG.minimoCopo.toFixed(0);
-  const minimoFrete = BLACK_FRIDAY_CONFIG.minimoFrete.toFixed(0);
-  const minimoAmbos = BLACK_FRIDAY_CONFIG.minimoAmbos.toFixed(0);
+  const { minimoCopo, minimoFrete, minimoAmbos } = _blackFridayLimitesFormatados();
   return `Acima de R$${minimoCopo}: copo de brinde. Acima de R$${minimoFrete}: frete grátis. Acima de R$${minimoAmbos}: copo + frete grátis juntos!`;
+}
+
+// Mesma frase, traduzida -- só pro banner da home (nunca pra barra do topo,
+// que fica em português de propósito, pedido do dono).
+function textoBeneficiosBlackI18n() {
+  return t('black_beneficios', _blackFridayLimitesFormatados());
 }
 
 // Barra do topo: "a partir de R$X" usa sempre a faixa mais barata (hoje,
@@ -137,10 +153,10 @@ function formatarContagemBlack(ms) {
   const min = Math.floor((segTotal % 3600) / 60);
   const seg = segTotal % 60;
   const partes = [];
-  if (dias > 0) partes.push({ valor: dias, rotulo: dias === 1 ? 'dia' : 'dias' });
-  partes.push({ valor: horas, rotulo: 'h' });
-  partes.push({ valor: min, rotulo: 'min' });
-  partes.push({ valor: seg, rotulo: 'seg' });
+  if (dias > 0) partes.push({ valor: dias, rotulo: dias === 1 ? t('black_countdown_dia') : t('black_countdown_dias') });
+  partes.push({ valor: horas, rotulo: t('black_countdown_h') });
+  partes.push({ valor: min, rotulo: t('black_countdown_min') });
+  partes.push({ valor: seg, rotulo: t('black_countdown_seg') });
   return partes.map((p) => `<div class="unidade"><strong>${String(p.valor).padStart(2, '0')}</strong><span>${p.rotulo}</span></div>`).join('');
 }
 function atualizarBannerBlackFriday() {
@@ -159,16 +175,16 @@ function atualizarBannerBlackFriday() {
   const countdownEl = document.getElementById('bannerBlackCountdown');
   let alvo;
   if (fase === 'antes') {
-    tituloEl.textContent = 'A Black Friday está chegando';
-    textoEl.textContent = `A partir de sexta: ${textoBeneficiosBlack()}`;
+    tituloEl.textContent = t('black_banner_titulo_antes');
+    textoEl.textContent = t('black_banner_texto_antes', { beneficios: textoBeneficiosBlackI18n() });
     alvo = Date.parse(BLACK_FRIDAY_CONFIG.inicio);
   } else if (fase === 'prorrogacao') {
-    tituloEl.textContent = 'Últimas horas da Black Friday!';
-    textoEl.textContent = `${textoBeneficiosBlack()} Só até acabar a prorrogação.`;
+    tituloEl.textContent = t('black_banner_titulo_prorrogacao');
+    textoEl.textContent = t('black_banner_texto_prorrogacao', { beneficios: textoBeneficiosBlackI18n() });
     alvo = Date.parse(BLACK_FRIDAY_CONFIG.fimProrrogacao);
   } else {
-    tituloEl.textContent = 'Copo de brinde + frete grátis';
-    textoEl.textContent = `${textoBeneficiosBlack()} Só até domingo!`;
+    tituloEl.textContent = t('black_banner_titulo_ativo');
+    textoEl.textContent = t('black_banner_texto_ativo', { beneficios: textoBeneficiosBlackI18n() });
     alvo = Date.parse(BLACK_FRIDAY_CONFIG.fimNormal);
   }
   countdownEl.innerHTML = formatarContagemBlack(alvo - Date.now());
@@ -189,7 +205,7 @@ function atualizarAraraquaraSubtitle() {
   const el = document.querySelector('[data-i18n="araraquara_page_subtitle"]');
   if (!el) return;
   if (blackFridayAtiva()) {
-    el.textContent = 'Durante a Black Friday, o frete grátis é de R$170 pra todo o Brasil — mas quem é de Araraquara pode retirar no nosso endereço sem pagar frete nenhum, não importa o valor da compra.';
+    el.textContent = t('black_araraquara_subtitle', { minimoFrete: BLACK_FRIDAY_CONFIG.minimoFrete.toFixed(0) });
     return;
   }
   const valor = freteGratisMinimo('araraquara-regiao');
@@ -334,10 +350,16 @@ function priceHtml(p) {
 
 // Peso em texto (500 g, 1 kg) -- mesma unidade que os cards estáticos do
 // HTML já usam, pra não ficar nada diferente quando o JS reconstrói do zero.
+// Usa pesoExibicaoGramas (peso líquido anunciado) quando existir, nunca
+// pesoGramas direto -- esse é o peso COM embalagem, usado só pro cálculo de
+// frete, e em produtos com embalagem proporcionalmente mais pesada (ex. o
+// 250g, que soma uns 30g de embalagem) mostrar esse número pro cliente batia
+// errado com o próprio nome do produto (ex. "250g" no nome, "280 g" no peso).
 function pesoHtml(p) {
-  return p.pesoGramas >= 1000
-    ? `${(p.pesoGramas / 1000).toFixed(1).replace('.0', '').replace('.', ',')} kg`
-    : `${p.pesoGramas} g`;
+  const gramas = p.pesoExibicaoGramas ?? p.pesoGramas;
+  return gramas >= 1000
+    ? `${(gramas / 1000).toFixed(1).replace('.0', '').replace('.', ',')} kg`
+    : `${gramas} g`;
 }
 
 // "mais_vendido" é uma chave interna (ver badge no catálogo), não texto
@@ -393,7 +415,7 @@ function montarCardProdutoHtml(p) {
   return `
     <article class="produto-card" id="produto-${id}" data-id="${id}" data-categoria="${escapeHtml((p.categorias || []).join(' '))}">
       ${textoBadge ? `<span class="produto-badge${textoBadge.toUpperCase() === 'PROMOÇÃO' ? ' badge-sale' : ''}"${p.badge.includes('SCA') ? ` title="${escapeHtml(t('sca_tooltip'))}"` : ''}>${escapeHtml(textoBadge)}</span>` : ''}
-      <span class="produto-badge-black" hidden>Black</span>
+      <span class="produto-badge-black" hidden></span>
       <div class="produto-img"${p.imgs ? ` data-gallery="${id}"` : ''}>${p.img ? `<img src="${escapeHtml(p.img)}" alt="${nome}" loading="lazy">` : ''}</div>
       <div class="produto-info">
         <h3>${nome}</h3>
@@ -517,18 +539,18 @@ function renderProducts() {
     const beneficio = ehComboBlack ? blackFridayBeneficiosPara(p.preco) : null;
     if (beneficio) {
       card.style.order = '-1'; // sobe pro topo da vitrine (grid: order funciona igual flex)
-      if (badgeBlackEl) badgeBlackEl.hidden = false;
+      if (badgeBlackEl) { badgeBlackEl.hidden = false; badgeBlackEl.textContent = t('black_badge'); }
       if (kitInfoEl) {
         kitInfoEl.hidden = false;
         if (beneficio.copo && beneficio.freteGratis) {
-          kitInfoEl.textContent = '🎉 Esse kit sozinho já garante o copo de brinde + frete grátis!';
+          kitInfoEl.textContent = t('black_kit_ambos');
         } else if (beneficio.freteGratis) {
-          kitInfoEl.textContent = '🚚 Esse kit sozinho já garante o frete grátis!';
+          kitInfoEl.textContent = t('black_kit_frete');
         } else if (beneficio.copo) {
-          kitInfoEl.textContent = '🎁 Esse kit sozinho já garante o copo de brinde!';
+          kitInfoEl.textContent = t('black_kit_copo');
         } else {
           const falta = Math.max(0, BLACK_FRIDAY_CONFIG.minimoCopo - p.preco).toFixed(2).replace('.', ',');
-          kitInfoEl.textContent = `Faltam R$ ${falta} pra esse kit garantir o copo de brinde`;
+          kitInfoEl.textContent = t('black_kit_falta', { falta });
         }
       }
     } else {
@@ -1416,6 +1438,11 @@ window.onLanguageChange = function () {
   Cart.render();
   atualizarAnnounceBar();
   atualizarAraraquaraSubtitle();
+  // Sem isso, o título/texto do banner (e os rótulos "dia/h/min/seg" da
+  // contagem) só atualizavam no próximo tick do setInterval de 1s -- até lá
+  // ficava com o idioma antigo, destoando do resto da página que já tinha
+  // mudado na hora.
+  if (document.getElementById('bannerBlackFriday')) atualizarBannerBlackFriday();
   if (typeof window.renderAvaliacoesNoIdioma === 'function') window.renderAvaliacoesNoIdioma();
 };
 
