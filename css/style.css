@@ -634,6 +634,11 @@ a { text-decoration: none; color: inherit; }
 .footer-col h4 { color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 14px; }
 .footer-col a, .footer-col p { display: block; color: rgba(255,255,255,.75); margin-bottom: 8px; font-size: 14px; }
 .footer-col a:hover { color: #fff; }
+/* Seletor com "a." (não só a classe) pra empatar em especificidade com
+   ".footer-col a" e ganhar por ordem -- esse link aparece tanto dentro do
+   rodapé quanto da seção "Fale conosco" da home (.contato-links), que não
+   tem essa regra de bloco pra sobrescrever. */
+a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 .footer-bottom {
   border-top: 1px solid rgba(255,255,255,.1); padding-top: 20px;
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
