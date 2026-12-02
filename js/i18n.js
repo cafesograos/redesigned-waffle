@@ -218,7 +218,7 @@ const TRANSLATIONS = {
     linha_duvida_cta: 'Descobrir meu café',
 
     produtos_title: 'Nossos cafés', produtos_subtitle: 'Grãos selecionados, torras variadas, do suave ao intenso.',
-    filter_todos: 'Todos', add_button: 'Adicionar',
+    filter_todos: 'Todos', add_button: 'Quero esse',
 
     avaliacoes_eyebrow: 'Prova real', avaliacoes_title: 'O que dizem sobre nós',
     avaliacoes_empty: 'Ainda não temos avaliações publicadas. Seja a primeira pessoa a contar como foi sua experiência!',
@@ -598,7 +598,7 @@ const TRANSLATIONS = {
     linha_duvida_cta: 'Find my coffee',
 
     produtos_title: 'Our coffees', produtos_subtitle: 'Selected beans, varied roasts, from mild to intense.',
-    filter_todos: 'All', add_button: 'Add',
+    filter_todos: 'All', add_button: 'I want this',
 
     avaliacoes_eyebrow: 'Real proof', avaliacoes_title: 'What people say about us',
     avaliacoes_empty: 'No reviews published yet. Be the first to share your experience!',
@@ -978,7 +978,7 @@ const TRANSLATIONS = {
     linha_duvida_cta: 'Encontrar mi café',
 
     produtos_title: 'Nuestros cafés', produtos_subtitle: 'Granos seleccionados, tuestes variados, de suave a intenso.',
-    filter_todos: 'Todos', add_button: 'Agregar',
+    filter_todos: 'Todos', add_button: 'Quiero este',
 
     avaliacoes_eyebrow: 'Prueba real', avaliacoes_title: 'Lo que dicen sobre nosotros',
     avaliacoes_empty: 'Todavía no tenemos reseñas publicadas. ¡Sé la primera persona en contar cómo fue tu experiencia!',
@@ -1358,7 +1358,7 @@ const TRANSLATIONS = {
     linha_duvida_cta: 'Trouver mon café',
 
     produtos_title: 'Nos cafés', produtos_subtitle: 'Grains sélectionnés, torréfactions variées, du doux à l’intense.',
-    filter_todos: 'Tous', add_button: 'Ajouter',
+    filter_todos: 'Tous', add_button: 'Je veux ça',
 
     avaliacoes_eyebrow: 'Preuve réelle', avaliacoes_title: 'Ce que l’on dit de nous',
     avaliacoes_empty: 'Nous n’avons pas encore d’avis publiés. Soyez la première personne à raconter votre expérience !',
@@ -1738,7 +1738,7 @@ const TRANSLATIONS = {
     linha_duvida_cta: '找到适合我的咖啡',
 
     produtos_title: '我们的咖啡', produtos_subtitle: '精选咖啡豆，多种烘焙度，从温和到浓烈。',
-    filter_todos: '全部', add_button: '加入购物车',
+    filter_todos: '全部', add_button: '我要这个',
 
     avaliacoes_eyebrow: '真实口碑', avaliacoes_title: '顾客怎么说',
     avaliacoes_empty: '暂时还没有已发布的评价。欢迎成为第一个分享体验的人！',

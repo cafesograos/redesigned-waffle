@@ -232,6 +232,10 @@ a { text-decoration: none; color: inherit; }
   border: 1px solid #ecdfc9; padding: 22px 18px; text-align: center;
 }
 .comece-card:hover { border-color: var(--laranja); }
+.comece-card-img {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+  margin: 0 auto 12px; display: block;
+}
 .comece-card-produto {
   display: inline-block; font-size: 12px; font-weight: 700; color: var(--laranja);
   text-transform: uppercase; letter-spacing: .02em; margin-bottom: 8px;
