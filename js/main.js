@@ -247,6 +247,27 @@ function renderCategoryStrip() {
   }).join('');
 }
 
+// No mobile, a faixa de categorias sempre visível embaixo do header empurrava
+// todo o conteúdo da página pra baixo (até 5 linhas de categoria antes de
+// qualquer coisa aparecer -- achado numa varredura de design, 01/12/2026).
+// Em vez de remover a navegação por categoria, move o mesmo elemento (com
+// os mesmos dropdowns/eventos, que são delegados em document e não quebram
+// com a troca de lugar) pra dentro do menu hambúrguer no mobile, e devolve
+// pro lugar original (embaixo do header) assim que a tela cresce de novo.
+function ajustarPosicaoCategoryStrip() {
+  const strip = document.getElementById('categoryStrip');
+  const mainNav = document.getElementById('mainNav');
+  const headerInner = document.querySelector('.header-inner');
+  if (!strip || !mainNav || !headerInner) return;
+  const ehMobile = window.matchMedia('(max-width: 800px)').matches;
+  if (ehMobile && strip.parentElement !== mainNav) {
+    mainNav.prepend(strip);
+  } else if (!ehMobile && strip.parentElement !== headerInner.parentElement) {
+    headerInner.insertAdjacentElement('afterend', strip);
+  }
+}
+window.addEventListener('resize', ajustarPosicaoCategoryStrip);
+
 // Rola até o card e pisca um destaque nele -- usado tanto por quem chega de
 // outra página (index.html?categoria=X#produto-Y) quanto por quem clica no
 // dropdown já estando na home (ver handler de clique mais abaixo).
@@ -620,11 +641,17 @@ menuToggle.addEventListener('click', () => {
   else destravarScrollDoBody();
 });
 mainNav.addEventListener('click', (e) => {
-  if (e.target.tagName === 'A') {
-    mainNav.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    destravarScrollDoBody();
-  }
+  if (e.target.tagName !== 'A') return;
+  // Categoria com dropdown (ver renderCategoryStrip, agora dentro desse
+  // menu no mobile): o primeiro toque só abre a lista de produtos embaixo
+  // (mesma regra do handler delegado em document, mais abaixo) -- fechar o
+  // menu inteiro nesse toque escondia o dropdown antes dele nem aparecer.
+  const item = e.target.closest('.category-item.has-dropdown');
+  const temHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (item && !temHover && !item.classList.contains('open')) return;
+  mainNav.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+  destravarScrollDoBody();
 });
 
 document.getElementById('cartToggle').addEventListener('click', openCart);
@@ -954,6 +981,7 @@ async function carregarCatalogo() {
   const categoriaUrl = new URLSearchParams(location.search).get('categoria');
   if (categoriaUrl && CATEGORIES.some((c) => c.id === categoriaUrl)) activeFilter = categoriaUrl;
   renderCategoryStrip();
+  ajustarPosicaoCategoryStrip();
   renderFilterPills();
   renderProducts();
   // Produto específico vindo de outra página pelo menu de categorias (ex.:

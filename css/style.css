@@ -884,7 +884,15 @@ a { text-decoration: none; color: inherit; }
   .mobile-nav-whatsapp { display: block; color: var(--laranja) !important; font-weight: 700; }
   .header-inner { height: 88px; }
   .logo-img { height: 68px; }
-  .category-strip { flex-wrap: wrap; gap: 16px; }
+  /* A faixa de categorias agora mora dentro do menu hambúrguer no mobile
+     (ver ajustarPosicaoCategoryStrip em main.js) -- vira lista vertical
+     igual o resto do menu, em vez da fileira de pastilhas que só fazia
+     sentido como barra fixa abaixo do header. */
+  .category-strip {
+    display: flex; flex-direction: column; gap: 0;
+    padding: 0; border-top: none; justify-content: flex-start;
+  }
+  .category-trigger { display: block; padding: 22px 24px; font-size: 17px; border-top: 1px solid rgba(255,255,255,.1); }
   /* No celular não tem hover -- o dropdown vira acordeão: o primeiro toque
      no item abre a lista embaixo dele mesmo (sem flutuar por cima de nada),
      o segundo toque (ou tocar num produto da lista) navega de verdade. */
@@ -895,7 +903,7 @@ a { text-decoration: none; color: inherit; }
     max-height: 0; overflow: hidden; transition: max-height .2s ease;
   }
   .category-item.open .category-dropdown { max-height: 320px; pointer-events: auto; margin-top: 6px; }
-  .category-dropdown a { padding: 8px 4px; color: rgba(255,255,255,.65); }
+  .category-dropdown a { padding: 10px 24px 10px 36px; display: block; color: rgba(255,255,255,.65); }
   /* Sem wrap: no mobile a pastilha da direita (ex. "Café Moído") podia cair
      bem embaixo do botão flutuante do WhatsApp (fixo no canto), ficando
      parcialmente encoberta. Rolagem horizontal evita esse ponto de colisão
