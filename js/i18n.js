@@ -178,6 +178,9 @@ const TRANSLATIONS = {
     sc_preparo_espresso_nome: 'Espresso', sc_preparo_espresso_texto: 'Moagem fina. Cerca de 18-20g de pó para 36-40ml de bebida, extraídos em 25-30 segundos. Ajuste a moagem até bater esse tempo.',
     sc_preparo_italiana_nome: 'Cafeteira italiana (moka)', sc_preparo_italiana_texto: 'Moagem extra-fina (mas não tanto quanto espresso). Preencha o reservatório de água até a válvula e o filtro com café sem compactar, e leve em fogo baixo até começar a sair o café.',
     pe_preparo_moido_aviso: 'O moído já vem num ponto médio, ideal pra coado e prensa francesa. Pra espresso ou cafeteira italiana, escolha a opção em grãos e moa na hora.',
+    pe_avaliacoes_sufixo: 'avaliações',
+    pt_moido_aviso_inicio: '☕ Este café já vem moído num ponto médio, ideal pra coado e prensa francesa. Pra espresso ou cafeteira italiana, o',
+    pt_moido_aviso_link: 'Especial em grãos', pt_moido_aviso_fim: 'rende uma moagem mais sob medida.',
 
     comece_title: 'Comece por aqui',
     comece_card1_title: 'Para o dia a dia', comece_card1_produto: 'Tradicional',
@@ -568,6 +571,9 @@ const TRANSLATIONS = {
     sc_preparo_espresso_nome: 'Espresso', sc_preparo_espresso_texto: 'Fine grind. About 18-20g of coffee for 36-40ml of beverage, extracted in 25-30 seconds. Adjust the grind until you hit that time.',
     sc_preparo_italiana_nome: 'Moka pot', sc_preparo_italiana_texto: 'Extra-fine grind (but not as fine as espresso). Fill the water chamber up to the valve and the filter with coffee without packing it down, then heat on low until the coffee starts coming out.',
     pe_preparo_moido_aviso: 'The ground version already comes at a medium grind, good for drip/filter and French press. For espresso or a moka pot, choose the whole-bean option and grind it fresh.',
+    pe_avaliacoes_sufixo: 'reviews',
+    pt_moido_aviso_inicio: '☕ This coffee already comes at a medium grind, ideal for drip/filter and French press. For espresso or a moka pot, the',
+    pt_moido_aviso_link: 'Especial, whole bean', pt_moido_aviso_fim: 'gives you a grind better suited to the job.',
 
     comece_title: 'Start here',
     comece_card1_title: 'For every day', comece_card1_produto: 'Traditional',
@@ -955,6 +961,9 @@ const TRANSLATIONS = {
     sc_preparo_espresso_nome: 'Espresso', sc_preparo_espresso_texto: 'Molienda fina. Unos 18-20g de café para 36-40ml de bebida, extraídos en 25-30 segundos. Ajusta la molienda hasta lograr ese tiempo.',
     sc_preparo_italiana_nome: 'Cafetera italiana (moka)', sc_preparo_italiana_texto: 'Molienda extra fina (pero no tanto como espresso). Llena el depósito de agua hasta la válvula y el filtro con café sin compactar, y pon a fuego bajo hasta que empiece a salir el café.',
     pe_preparo_moido_aviso: 'El molido ya viene en un punto medio, ideal para filtro/goteo y prensa francesa. Para espresso o cafetera italiana, elige la opción en grano y muélelo al momento.',
+    pe_avaliacoes_sufixo: 'reseñas',
+    pt_moido_aviso_inicio: '☕ Este café ya viene molido en un punto medio, ideal para filtro/goteo y prensa francesa. Para espresso o cafetera italiana, el',
+    pt_moido_aviso_link: 'Especial en grano', pt_moido_aviso_fim: 'rinde una molienda más a la medida.',
 
     comece_title: 'Empieza por aquí',
     comece_card1_title: 'Para el día a día', comece_card1_produto: 'Tradicional',
@@ -1342,6 +1351,9 @@ const TRANSLATIONS = {
     sc_preparo_espresso_nome: 'Espresso', sc_preparo_espresso_texto: 'Mouture fine. Environ 18-20g de café pour 36-40ml de boisson, extraits en 25-30 secondes. Ajustez la mouture jusqu’à atteindre ce temps.',
     sc_preparo_italiana_nome: 'Cafetière italienne (moka)', sc_preparo_italiana_texto: 'Mouture extra-fine (mais pas autant que l’espresso). Remplissez le réservoir d’eau jusqu’à la valve et le filtre de café sans tasser, puis chauffez à feu doux jusqu’à ce que le café commence à sortir.',
     pe_preparo_moido_aviso: 'Le moulu est déjà à une mouture moyenne, bonne pour le filtre et la presse française. Pour l’espresso ou la cafetière italienne, choisissez l’option en grains et moulez-le juste avant.',
+    pe_avaliacoes_sufixo: 'avis',
+    pt_moido_aviso_inicio: '☕ Ce café est déjà à une mouture moyenne, idéale pour le filtre et la presse française. Pour l’espresso ou la cafetière italienne, le',
+    pt_moido_aviso_link: 'Especial en grains', pt_moido_aviso_fim: 'permet une mouture mieux adaptée.',
 
     comece_title: 'Commencez ici',
     comece_card1_title: 'Pour tous les jours', comece_card1_produto: 'Traditionnel',
@@ -1729,6 +1741,9 @@ const TRANSLATIONS = {
     sc_preparo_espresso_nome: '意式浓缩', sc_preparo_espresso_texto: '细研磨。约18-20克咖啡粉萃取36-40毫升咖啡液，萃取时间25-30秒。调整研磨度以达到该时间。',
     sc_preparo_italiana_nome: '摩卡壶', sc_preparo_italiana_texto: '特细研磨（但不如意式浓缩那么细）。将水加至安全阀位置，咖啡粉填满滤斗但不压实，小火加热直至咖啡开始流出。',
     pe_preparo_moido_aviso: '研磨款已经是中度研磨，适合滤泡式和法压壶。如果想做意式浓缩或摩卡壶，请选择咖啡豆款现磨。',
+    pe_avaliacoes_sufixo: '评价',
+    pt_moido_aviso_inicio: '☕ 这款咖啡已经是中度研磨，适合滤泡式和法压壶。如果想做意式浓缩或摩卡壶，',
+    pt_moido_aviso_link: '特级咖啡豆款', pt_moido_aviso_fim: '现磨更合适。',
 
     comece_title: '从这里开始',
     comece_card1_title: '日常饮用', comece_card1_produto: '传统款',
