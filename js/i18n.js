@@ -20,7 +20,7 @@ const TRANSLATIONS = {
     hero_cta: 'Ver produtos',
     hero_cta2: 'Qual café é o meu',
     hero_badge1: 'Entrega para todo o Brasil', hero_badge2: 'Torra da semana',
-    hero_badge3: 'Troca garantida', hero_badge4: 'PIX ou cartão',
+    hero_badge3: 'Troca garantida', hero_badge4: 'PIX ou cartão', hero_badge5: 'Origem premium',
     hero_ver_area_atendida: '📍 Ver área atendida',
     araraquara_popup_whatsapp: 'Comprar pelo WhatsApp',
 
@@ -406,7 +406,7 @@ const TRANSLATIONS = {
     hero_cta: 'View products',
     hero_cta2: 'Find my coffee',
     hero_badge1: 'Shipping all over Brazil', hero_badge2: 'Weekly roast',
-    hero_badge3: 'Exchange guaranteed', hero_badge4: 'PIX or card',
+    hero_badge3: 'Exchange guaranteed', hero_badge4: 'PIX or card', hero_badge5: 'Premium origin',
     hero_ver_area_atendida: '📍 See delivery area',
     araraquara_popup_whatsapp: 'Buy on WhatsApp',
 
@@ -789,7 +789,7 @@ const TRANSLATIONS = {
     hero_cta: 'Ver productos',
     hero_cta2: 'Encontrar mi café',
     hero_badge1: 'Envíos a todo Brasil', hero_badge2: 'Tueste semanal',
-    hero_badge3: 'Cambio garantizado', hero_badge4: 'PIX o tarjeta',
+    hero_badge3: 'Cambio garantizado', hero_badge4: 'PIX o tarjeta', hero_badge5: 'Origen premium',
     hero_ver_area_atendida: '📍 Ver área de entrega',
     araraquara_popup_whatsapp: 'Comprar por WhatsApp',
 
@@ -1172,7 +1172,7 @@ const TRANSLATIONS = {
     hero_cta: 'Voir les produits',
     hero_cta2: 'Trouver mon café',
     hero_badge1: 'Livraison dans tout le Brésil', hero_badge2: 'Torréfaction de la semaine',
-    hero_badge3: 'Échange garanti', hero_badge4: 'PIX ou carte',
+    hero_badge3: 'Échange garanti', hero_badge4: 'PIX ou carte', hero_badge5: 'Origine premium',
     hero_ver_area_atendida: '📍 Voir la zone de livraison',
     araraquara_popup_whatsapp: 'Acheter sur WhatsApp',
 
@@ -1555,7 +1555,7 @@ const TRANSLATIONS = {
     hero_cta: '查看产品',
     hero_cta2: '找到适合我的咖啡',
     hero_badge1: '全巴西配送', hero_badge2: '本周新鲜烘焙',
-    hero_badge3: '保证换货', hero_badge4: 'PIX或银行卡',
+    hero_badge3: '保证换货', hero_badge4: 'PIX或银行卡', hero_badge5: '优质产地',
     hero_ver_area_atendida: '📍 查看配送区域',
     araraquara_popup_whatsapp: '通过WhatsApp购买',
 
