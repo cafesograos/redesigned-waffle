@@ -757,6 +757,15 @@ document.getElementById('btnMostrarCnpj').addEventListener('click', () => {
   campo.focus();
 });
 
+// Cupom de influenciador -- mesma ideia do CNPJ acima: escondido até a
+// pessoa pedir, pra não poluir o formulário pra quem não tem nenhum.
+document.getElementById('btnMostrarCupom').addEventListener('click', () => {
+  const campo = document.getElementById('inCupom');
+  campo.hidden = false;
+  document.getElementById('btnMostrarCupom').hidden = true;
+  campo.focus();
+});
+
 // Busca o CEP no ViaCEP e calcula o frete no nosso backend (Melhor Envio).
 // Roda tanto no clique do botão (mantido pra quem preferir) quanto sozinho
 // assim que o CEP completa 8 dígitos (Black Friday: carrinho/checkout não
@@ -984,6 +993,7 @@ async function finalizarCheckout() {
   const telefone = document.getElementById('inTelefone').value.trim();
   const cpf = document.getElementById('inCpf').value.replace(/\D/g, '');
   const cnpj = document.getElementById('inCnpj').value.replace(/\D/g, '');
+  const cupom = document.getElementById('inCupom').value.trim();
   const numero = document.getElementById('inNumero').value.trim();
   const complemento = document.getElementById('inComplemento').value.trim();
   const retiradaCheckbox = document.getElementById('inRetiradaAraraquara');
@@ -1040,14 +1050,33 @@ async function finalizarCheckout() {
         items: Cart.toLineItems(),
         frete: Cart.frete.valor,
         cliente: { nome, email, telefone, cpf, cnpj },
-        entrega: { ...Cart.entrega, numero, complemento, retirada }
+        entrega: { ...Cart.entrega, numero, complemento, retirada },
+        cupom
       })
     });
-    if (!res.ok) throw new Error('Falha ao criar pagamento');
+    if (!res.ok) {
+      // Cupom inválido/já usado manda um erro específico (campo: 'cupom',
+      // codigo: 'cupom_invalido'|'cupom_usado') -- sem isso, a pessoa só via
+      // "erro ao processar pagamento" sem nenhuma pista do que digitou errado.
+      // O texto mostrado vem sempre do t() local (nunca o "error" cru da
+      // resposta), pra não vazar uma frase só em português pra quem usa o
+      // site em outro idioma.
+      const dadosErro = await res.json().catch(() => null);
+      const erro = new Error('Falha ao criar pagamento');
+      erro.campo = dadosErro?.campo;
+      erro.codigo = dadosErro?.codigo;
+      throw erro;
+    }
     const data = await res.json();
     window.location.href = data.init_point; // redireciona pro checkout da InfinitePay
   } catch (err) {
-    alert(t('msg_pagamento_erro'));
+    if (err.campo === 'cupom') {
+      document.getElementById('btnMostrarCupom').hidden = true;
+      document.getElementById('inCupom').hidden = false;
+      mostrarErroCheckout(t(err.codigo === 'cupom_usado' ? 'msg_cupom_ja_usado' : 'msg_cupom_invalido'), 'inCupom');
+    } else {
+      alert(t('msg_pagamento_erro'));
+    }
     console.error(err);
     btn.disabled = false;
     btn.textContent = t('cart_checkout_btn');
