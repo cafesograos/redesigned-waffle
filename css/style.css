@@ -92,14 +92,6 @@ a { text-decoration: none; color: inherit; }
 .header-inner {
   display: flex; align-items: center; justify-content: space-between;
   height: 128px; gap: 32px;
-  /* O conteúdo de verdade (logo + nav + botão WhatsApp + carrinho) precisa
-     de ~1300px pra caber numa linha só, mas .container trava em 1120px --
-     sem isso, o carrinho estourava pra fora da tela em QUALQUER desktop
-     largo (não é sobre a largura da janela, o container nunca passa de
-     1120px) -- medido direto no navegador, 01/12/2026, depois de um reporte
-     de bug do dono com print. Sobrescreve o max-width de .container só
-     aqui, mantendo center via margin:auto herdado. */
-  max-width: 1360px;
 }
 .logo { display: flex; align-items: center; }
 .logo-img { height: 92px; width: auto; }
@@ -129,23 +121,16 @@ a { text-decoration: none; color: inherit; }
 }
 #langSelect:hover, #langSelect:focus { color: #fff; background-color: rgba(255,255,255,.08); }
 #langSelect option { color: var(--expresso); }
-.btn-whatsapp-nav {
-  background: var(--laranja); color: #fff; font-size: 12px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .03em; padding: 10px 18px; border-radius: 999px;
-  white-space: nowrap;
-}
-.btn-whatsapp-nav:hover { background: var(--laranja-dark); }
-/* .header-inner só chega nos 1360px de largura de verdade (ver max-width
-   logo acima) quando a tela é larga o bastante -- abaixo disso o conteúdo
-   com esse botão (logo + nav + botão + carrinho, ~1305px) não cabe de novo
-   (2ª rodada de medição, 01/12/2026, depois do primeiro número -- 1140px --
-   ter sido insuficiente e o carrinho ter cortado num relato do dono com
-   print). Esconde o botão até a tela ter espaço de sobra de verdade -- a
-   bolha flutuante de WhatsApp (sempre visível, canto da tela) já cobre essa
-   ação, então não perde nada escondendo o texto do header até lá. */
-@media (max-width: 1360px) {
-  .btn-whatsapp-nav { display: none; }
-}
+/* Escondido sempre (não só no mobile) desde 01/12/2026: pra caber dentro do
+   .container de 1120px (igual o resto do site) junto com logo + nav
+   completo + carrinho, esse botão precisaria de ~1305px, bem mais do que o
+   container nunca tem -- a alternativa (dar um max-width próprio e mais
+   largo só pro header) desalinhava logo/carrinho com o conteúdo da página
+   logo abaixo em larguras comuns de notebook (achado numa 2ª rodada de
+   medição, depois de uma 1ª tentativa que só escondia até 1360px). A bolha
+   flutuante de WhatsApp (sempre visível, canto da tela) já cobre essa ação
+   em qualquer largura, então não perde nada escondendo esse de vez. */
+.btn-whatsapp-nav { display: none; }
 .mobile-nav-whatsapp { display: none; }
 .menu-toggle {
   display: none; background: none; border: none; color: #fff; cursor: pointer;

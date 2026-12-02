@@ -322,6 +322,14 @@ function pesoHtml(p) {
     : `${p.pesoGramas} g`;
 }
 
+// "mais_vendido" é uma chave interna (ver badge no catálogo), não texto
+// pronto -- traduz igual o resto do site; os outros valores (84 SCA, Combo,
+// Kit) seguem como texto fixo mesmo, só em português, igual já era antes.
+// Usado tanto ao montar card novo quanto ao sincronizar um já existente.
+function textoDoBadge(p) {
+  return p.badge === 'mais_vendido' ? t('selo_mais_vendido') : p.badge;
+}
+
 // Renderiza a vitrine de produtos, respeitando o filtro ativo. Os produtos
 // já vêm escritos no HTML (ver index.html) pra aparecer com JavaScript
 // desativado -- em vez de recriar os cards do zero a cada chamada, isso
@@ -343,9 +351,10 @@ function montarCardProdutoHtml(p) {
   const nome = escapeHtml(nomeProduto(p));
   const descricao = escapeHtml(descricaoProduto(p));
   const id = escapeHtml(p.id);
+  const textoBadge = textoDoBadge(p);
   return `
     <article class="produto-card" id="produto-${id}" data-id="${id}" data-categoria="${escapeHtml((p.categorias || []).join(' '))}">
-      ${p.badge ? `<span class="produto-badge${p.badge.toUpperCase() === 'PROMOÇÃO' ? ' badge-sale' : ''}"${p.badge.includes('SCA') ? ` title="${escapeHtml(t('sca_tooltip'))}"` : ''}>${escapeHtml(p.badge)}</span>` : ''}
+      ${textoBadge ? `<span class="produto-badge${textoBadge.toUpperCase() === 'PROMOÇÃO' ? ' badge-sale' : ''}"${p.badge.includes('SCA') ? ` title="${escapeHtml(t('sca_tooltip'))}"` : ''}>${escapeHtml(textoBadge)}</span>` : ''}
       <span class="produto-badge-black" hidden>Black</span>
       <div class="produto-img"${p.imgs ? ` data-gallery="${id}"` : ''}>${p.img ? `<img src="${escapeHtml(p.img)}" alt="${nome}" loading="lazy">` : ''}</div>
       <div class="produto-info">
@@ -422,6 +431,26 @@ function renderProducts() {
         precoLinhaEl.style.visibility = 'hidden';
       }
       precoEl.textContent = `R$ ${p.preco.toFixed(2).replace('.', ',')}`;
+    }
+
+    // Badge do produto (84 SCA, Combo, Kit, "mais vendido"...) -- mesma
+    // lição do preço acima: sem sincronizar aqui, um card estático que já
+    // nasceu sem badge nunca ganha um se o catálogo passar a ter (e
+    // vice-versa, se um dia tirar o badge de algum produto).
+    let badgeEl = card.querySelector('.produto-badge');
+    if (p.badge) {
+      const textoBadge = textoDoBadge(p);
+      if (!badgeEl) {
+        badgeEl = document.createElement('span');
+        badgeEl.className = 'produto-badge';
+        card.insertBefore(badgeEl, card.firstChild);
+      }
+      badgeEl.classList.toggle('badge-sale', textoBadge.toUpperCase() === 'PROMOÇÃO');
+      badgeEl.textContent = textoBadge;
+      if (p.badge.includes('SCA')) badgeEl.title = t('sca_tooltip');
+      else badgeEl.removeAttribute('title');
+    } else if (badgeEl) {
+      badgeEl.remove();
     }
 
     // Combo da Black: só os 4 combos que já existem (badge "Combo" no
