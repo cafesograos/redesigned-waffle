@@ -205,8 +205,28 @@ a { text-decoration: none; color: inherit; }
   opacity: var(--veu-opacity, 0);
   pointer-events: none;
 }
-.hero-inner { width: 100%; position: relative; z-index: 1; }
+.hero-inner {
+  width: 100%; position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 40px;
+}
 .hero-text { max-width: 600px; }
+/* Teaser do Drip Coffee (nosso selo "mais vendido" já usado no grid/ficha)
+   do lado do texto -- mostra um produto de verdade junto da foto da
+   plantação, em vez de só paisagem (ideia tirada de referências do setor,
+   ver varredura de design de 01-02/12/2026). Escondido no mobile: ocuparia
+   espaço que o hero já não tem de sobra lá (ver .hero no bloco @media). */
+.hero-produto {
+  display: block; flex-shrink: 0; position: relative;
+  width: 220px; background: #fff; border-radius: 16px; padding: 20px 20px 18px;
+  text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,.35);
+}
+.hero-produto img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: 12px; display: block; }
+.hero-produto strong { display: block; color: var(--expresso); font-size: 16px; }
+.hero-produto-selo {
+  position: absolute; top: -10px; left: 16px; background: var(--laranja); color: #fff;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  padding: 4px 10px; border-radius: 999px;
+}
 .eyebrow { color: var(--laranja); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; margin-bottom: 12px; }
 .hero-text h1 { font-size: 44px; line-height: 1.15; margin-bottom: 18px; color: #fff; }
 
@@ -864,6 +884,12 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
    numa tela de tablet/notebook estreito -- só o problema de espaço do
    cabeçalho precisa resolver mais cedo. */
 @media (max-width: 1160px) {
+  /* Mesmo raciocínio do nav completo logo abaixo: hero-text (600px) + gap
+     (40px) + hero-produto (220px) só cabem confortavelmente a partir de
+     ~1160px (medição real feita antes, não chute) -- abaixo disso o card
+     flutuante apertava o título/parágrafo numa coluna estreita demais, de
+     801 a ~1159px, achado por code-review antes de publicar. */
+  .hero-produto { display: none; }
   .menu-toggle { display: flex; }
   .main-nav {
     display: flex; flex-direction: column;
