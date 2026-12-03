@@ -486,9 +486,26 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   document.querySelectorAll('.pe-galeria-miniaturas img').forEach((thumb) => {
     thumb.addEventListener('click', () => {
       document.getElementById('peGaleriaPrincipal').src = thumb.dataset.full;
+      // alt também segue a miniatura -- sem isso, abrir o zoom da foto
+      // trocada levava o alt antigo (da foto inicial) junto.
+      document.getElementById('peGaleriaPrincipal').alt = thumb.alt;
       document.querySelectorAll('.pe-galeria-miniaturas img').forEach((t) => t.classList.remove('ativa'));
       thumb.classList.add('ativa');
     });
+  });
+
+  // Clique na foto principal abre a galeria em tela cheia (zoom de verdade)
+  // -- sem isso o cursor "zoom-in" não fazia nada, e o laudo sensorial
+  // (cheio de tabela/gráfico pequeno) ficava ilegível sem jeito de ampliar.
+  document.getElementById('peGaleriaPrincipal').addEventListener('click', () => {
+    const principal = document.getElementById('peGaleriaPrincipal');
+    const miniaturas = [...document.querySelectorAll('.pe-galeria-miniaturas img')];
+    const imgs = miniaturas.length ? miniaturas.map((t) => t.dataset.full) : [principal.getAttribute('src')];
+    // Um alt por imagem (não só o alt da foto atual) -- a 2ª foto costuma
+    // ser o laudo sensorial, que merece um alt diferente da foto do produto.
+    const alts = miniaturas.length ? miniaturas.map((t) => t.alt) : [principal.alt];
+    const idx = Math.max(0, imgs.indexOf(principal.getAttribute('src')));
+    Lightbox.open(imgs, alts, idx);
   });
 
   // Seletor de moagem: só troca qual id vai pro carrinho -- preço é o

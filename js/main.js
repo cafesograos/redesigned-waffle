@@ -649,11 +649,18 @@ const Lightbox = (() => {
     [...dotsEl.children].forEach((d, i) => d.classList.toggle('active', i === index));
   }
 
-  function open(imgs, alt) {
+  function open(imgs, alt, startIndex) {
     images = imgs;
-    index = 0;
-    const altEsc = escapeHtml(alt);
-    track.innerHTML = images.map(src => `<div class="lightbox-slide"><img src="${escapeHtml(src)}" alt="${altEsc}"></div>`).join('');
+    // startIndex deixa abrir já na imagem que o visitante estava vendo (ex.:
+    // clicou na foto principal da página de produto mostrando o laudo) em
+    // vez de sempre voltar pra primeira imagem da galeria.
+    index = (startIndex >= 0 && startIndex < imgs.length) ? startIndex : 0;
+    // "alt" aceita string única (catálogo da home: mesmo produto em todas as
+    // fotos, nome genérico serve pra qualquer uma) ou um array com um alt
+    // por imagem (páginas de produto: a 2ª foto pode ser o laudo sensorial,
+    // por exemplo, e merece um alt diferente da foto do produto).
+    const alts = Array.isArray(alt) ? alt : images.map(() => alt);
+    track.innerHTML = images.map((src, i) => `<div class="lightbox-slide"><img src="${escapeHtml(src)}" alt="${escapeHtml(alts[i] || '')}"></div>`).join('');
     dotsEl.innerHTML = images.map((_, i) => `<span class="lightbox-dot"></span>`).join('');
     dotsEl.style.display = images.length > 1 ? 'flex' : 'none';
     el.classList.add('open');

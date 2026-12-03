@@ -163,8 +163,14 @@ a { text-decoration: none; color: inherit; }
 }
 .category-dropdown {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-  margin-top: 10px; background: var(--expresso); border: 1px solid rgba(255,255,255,.15);
-  border-radius: 8px; padding: 8px 0; min-width: 230px;
+  /* padding-top (não margin-top) pro espaço visual até o item do menu --
+     com margin esse espaço ficava FORA da caixa do dropdown, então passar
+     o mouse por ali tirava o hover de ".category-item" e fechava o menu
+     antes de dar tempo de descer até clicar num produto. Com padding o
+     espaço continua dentro da própria caixa (ainda clicável/"hoverable"),
+     sem buraco nenhum entre o item e a lista. */
+  background: var(--expresso); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 8px; padding: 18px 0 8px; min-width: 230px;
   display: flex; flex-direction: column;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .15s ease, visibility .15s ease;
@@ -833,7 +839,12 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 /* Página de produto individual (ex.: cafe-especial-500g.html) */
 .pe-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-bottom: 40px; }
 .pe-galeria-principal { border-radius: var(--radius); overflow: hidden; background: #F7F5F4; }
-.pe-galeria-principal img { width: 100%; display: block; cursor: zoom-in; aspect-ratio: 1; object-fit: cover; }
+/* object-fit:contain (não cover) -- cover cortava em quadrado qualquer foto
+   que não fosse 1:1, e o laudo sensorial (retrato, cheio de tabela/gráfico
+   pequenos) ficava com pedaço inteiro cortado fora, impossível de ler
+   mesmo abrindo o zoom. Com contain a imagem inteira sempre aparece,
+   sobrando fundo (#F7F5F4 acima) nos lados pra foto que não for quadrada. */
+.pe-galeria-principal img { width: 100%; display: block; cursor: zoom-in; aspect-ratio: 1; object-fit: contain; }
 .pe-galeria-miniaturas { display: flex; gap: 10px; margin-top: 10px; }
 .pe-galeria-miniaturas img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
 .pe-galeria-miniaturas img.ativa { border-color: var(--laranja); }

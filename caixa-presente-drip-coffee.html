@@ -320,6 +320,14 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
 
 <script>
 (function () {
+  // Clique na foto principal abre a galeria em tela cheia (zoom de verdade)
+  // -- mesmo motivo explicado em cafe-especial-500g.html; aqui não tem
+  // miniaturas (só essa foto), então a galeria abre só com ela mesma.
+  document.getElementById('peGaleriaPrincipal').addEventListener('click', () => {
+    const principal = document.getElementById('peGaleriaPrincipal');
+    Lightbox.open([principal.getAttribute('src')], principal.alt, 0);
+  });
+
   // Preço/peso sempre lidos de PRODUCTS (catálogo real, ver main.js), nunca
   // fixos neste arquivo -- se o preço/peso mudar no catálogo, essa página
   // não pode continuar mostrando o valor antigo. onCatalogLoaded reatualiza
