@@ -1659,7 +1659,7 @@ const TRANSLATIONS = {
     black_kit_copo: '🎁 这个套装本身已经保证赠送杯子！',
     black_kit_falta: '还差R$ {falta}这个套装就能保证赠送杯子',
     cart_qty_max_title: '每件商品的最大数量：{max}',
-    black_brinde_copo_label: '🎁 黑色星期五赠品 — R$ 0,00',
+    black_brinde_copo_label: '🎁 黑色星期五赠品 — R$ 0.00',
     black_progresso_ambos: '🎉 已保证赠送杯子+免运费！',
     black_progresso_so_frete: '已保证免运费！还差R$ {falta}即可同时获赠杯子',
     black_progresso_so_copo: '已保证赠送杯子！还差R$ {falta}即可免运费',
