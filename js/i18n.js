@@ -307,7 +307,7 @@ const TRANSLATIONS = {
     popup_cadastro_msg_enviando: 'Enviando...',
     popup_cadastro_msg_sucesso: 'Cadastro feito! Na sua primeira compra, você ganha 2 Drip Coffee de brinde.',
     popup_cadastro_msg_erro: 'Não foi possível salvar seu cadastro agora. Tente novamente em instantes.',
-    popup_cadastro_consentimento: 'Ao se cadastrar, você concorda em receber mensagens no WhatsApp sobre seu pedido e nossas novidades, e pode cancelar quando quiser. Veja nossa',
+    popup_cadastro_consentimento: 'Ao se cadastrar, você concorda em receber mensagens da Café Só Grãos no WhatsApp sobre seu pedido e novidades, e pode cancelar quando quiser respondendo SAIR. Veja nossa',
 
     footer_menu: 'Menu', footer_ajuda: 'Ajuda', footer_falecom: 'Fale conosco',
     footer_loja: 'Loja', footer_saiba_mais: 'Saiba mais',
@@ -384,7 +384,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'E-mail: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Voltar à loja',
     footer_privacidade: 'Política de Privacidade',
-    checkout_consentimento: 'Ao finalizar a compra, você concorda em receber mensagens no WhatsApp sobre seu pedido e nossas novidades, e pode cancelar quando quiser. Veja nossa',
+    checkout_consentimento: 'Ao finalizar a compra, você concorda em receber mensagens da Café Só Grãos no WhatsApp sobre seu pedido e novidades, e pode cancelar quando quiser respondendo SAIR. Veja nossa',
     checkout_consentimento_link: 'Política de Privacidade',
     novidades_consentimento: 'Ao se cadastrar, você concorda com nossa',
 
@@ -715,7 +715,7 @@ const TRANSLATIONS = {
     popup_cadastro_msg_enviando: 'Sending...',
     popup_cadastro_msg_sucesso: 'All set! On your first purchase, you will get 2 free Drip Coffee.',
     popup_cadastro_msg_erro: 'We could not save your sign-up right now. Please try again shortly.',
-    popup_cadastro_consentimento: 'By signing up, you agree to receive WhatsApp messages about your order and our updates, and can opt out anytime. See our',
+    popup_cadastro_consentimento: 'By signing up, you agree to receive WhatsApp messages from Café Só Grãos about your order and updates, and can opt out anytime by replying SAIR. See our',
 
     footer_menu: 'Menu', footer_ajuda: 'Help', footer_falecom: 'Get in touch',
     footer_loja: 'Shop', footer_saiba_mais: 'Learn more',
@@ -792,7 +792,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'Email: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Back to store',
     footer_privacidade: 'Privacy Policy',
-    checkout_consentimento: 'By checking out, you agree to receive WhatsApp messages about your order and our updates, and can opt out anytime. See our',
+    checkout_consentimento: 'By checking out, you agree to receive WhatsApp messages from Café Só Grãos about your order and updates, and can opt out anytime by replying SAIR. See our',
     checkout_consentimento_link: 'Privacy Policy',
     novidades_consentimento: 'By signing up, you agree to our',
 
@@ -1123,7 +1123,7 @@ const TRANSLATIONS = {
     popup_cadastro_msg_enviando: 'Enviando...',
     popup_cadastro_msg_sucesso: '¡Listo! En tu primera compra, ganarás 2 Drip Coffee de regalo.',
     popup_cadastro_msg_erro: 'No pudimos guardar tu registro ahora. Intenta de nuevo en unos instantes.',
-    popup_cadastro_consentimento: 'Al registrarte, aceptas recibir mensajes de WhatsApp sobre tu pedido y nuestras novedades, y puedes darte de baja cuando quieras. Consulta nuestra',
+    popup_cadastro_consentimento: 'Al registrarte, aceptas recibir mensajes de Café Só Grãos por WhatsApp sobre tu pedido y novedades, y puedes darte de baja cuando quieras respondiendo SAIR. Consulta nuestra',
 
     footer_menu: 'Menú', footer_ajuda: 'Ayuda', footer_falecom: 'Hablemos',
     footer_loja: 'Tienda', footer_saiba_mais: 'Saber más',
@@ -1200,7 +1200,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'Correo electrónico: contato@cafesograos.com.br',
     privacidade_btn_loja: 'Volver a la tienda',
     footer_privacidade: 'Política de Privacidad',
-    checkout_consentimento: 'Al finalizar la compra, aceptas recibir mensajes de WhatsApp sobre tu pedido y nuestras novedades, y puedes darte de baja cuando quieras. Consulta nuestra',
+    checkout_consentimento: 'Al finalizar la compra, aceptas recibir mensajes de Café Só Grãos por WhatsApp sobre tu pedido y novedades, y puedes darte de baja cuando quieras respondiendo SAIR. Consulta nuestra',
     checkout_consentimento_link: 'Política de Privacidad',
     novidades_consentimento: 'Al registrarte, aceptas nuestra',
 
@@ -1531,7 +1531,7 @@ const TRANSLATIONS = {
     popup_cadastro_msg_enviando: 'Envoi...',
     popup_cadastro_msg_sucesso: 'C\'est fait ! Lors de votre premier achat, vous recevrez 2 Drip Coffee offerts.',
     popup_cadastro_msg_erro: 'Impossible d’enregistrer votre inscription pour le moment. Réessayez dans un instant.',
-    popup_cadastro_consentimento: 'En vous inscrivant, vous acceptez de recevoir des messages WhatsApp concernant votre commande et nos actualités, et vous pouvez vous désinscrire à tout moment. Consultez notre',
+    popup_cadastro_consentimento: 'En vous inscrivant, vous acceptez de recevoir des messages WhatsApp de Café Só Grãos concernant votre commande et nos actualités, et vous pouvez vous désinscrire à tout moment en répondant SAIR. Consultez notre',
 
     footer_menu: 'Menu', footer_ajuda: 'Aide', footer_falecom: 'Contactez-nous',
     footer_loja: 'Boutique', footer_saiba_mais: 'En savoir plus',
@@ -1608,7 +1608,7 @@ const TRANSLATIONS = {
     privacidade_li6: 'E-mail : contato@cafesograos.com.br',
     privacidade_btn_loja: 'Retour à la boutique',
     footer_privacidade: 'Politique de confidentialité',
-    checkout_consentimento: 'En finalisant votre commande, vous acceptez de recevoir des messages WhatsApp concernant votre commande et nos actualités, et vous pouvez vous désinscrire à tout moment. Consultez notre',
+    checkout_consentimento: 'En finalisant votre commande, vous acceptez de recevoir des messages WhatsApp de Café Só Grãos concernant votre commande et nos actualités, et vous pouvez vous désinscrire à tout moment en répondant SAIR. Consultez notre',
     checkout_consentimento_link: 'Politique de confidentialité',
     novidades_consentimento: 'En vous inscrivant, vous acceptez notre',
 
@@ -1939,7 +1939,7 @@ const TRANSLATIONS = {
     popup_cadastro_msg_enviando: '发送中...',
     popup_cadastro_msg_sucesso: '登记成功！首次购买时您将获得2份Drip Coffee赠品。',
     popup_cadastro_msg_erro: '暂时无法保存您的登记信息，请稍后再试。',
-    popup_cadastro_consentimento: '登记即表示您同意通过WhatsApp接收关于您订单和我们最新消息的消息，您可以随时取消订阅。请查看我们的',
+    popup_cadastro_consentimento: '登记即表示您同意通过WhatsApp接收Café Só Grãos关于您订单和最新消息的信息，您可以随时回复SAIR取消订阅。请查看我们的',
 
     footer_menu: '菜单', footer_ajuda: '帮助', footer_falecom: '联系我们',
     footer_loja: '商店', footer_saiba_mais: '了解更多',
@@ -2016,7 +2016,7 @@ const TRANSLATIONS = {
     privacidade_li6: '邮箱：contato@cafesograos.com.br',
     privacidade_btn_loja: '返回商店',
     footer_privacidade: '隐私政策',
-    checkout_consentimento: '完成购买即表示您同意通过WhatsApp接收关于您订单和我们最新消息的消息，您可以随时取消订阅。请查看我们的',
+    checkout_consentimento: '完成购买即表示您同意通过WhatsApp接收Café Só Grãos关于您订单和最新消息的信息，您可以随时回复SAIR取消订阅。请查看我们的',
     checkout_consentimento_link: '隐私政策',
     novidades_consentimento: '登记即表示您同意我们的',
 
