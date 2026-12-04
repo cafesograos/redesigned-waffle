@@ -59,7 +59,7 @@
     "@type": "Offer",
     "url": "https://www.cafesograos.com.br/cafe-tradicional-500g.html",
     "priceCurrency": "BRL",
-    "price": "32.01",
+    "price": "32.00",
     "availability": "https://schema.org/InStock"
   },
   "aggregateRating": {
@@ -179,7 +179,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
         <div class="pe-preco-linha">
           <span class="pe-preco-original" id="pdPrecoOriginal">R$ 33,00</span>
           <span class="pe-desconto" id="pdDesconto">-3%</span>
-          <span class="pe-preco" id="pdPreco">R$ 32,01</span>
+          <span class="pe-preco" id="pdPreco">R$ 32,00</span>
         </div>
 
         <div class="pe-recorrencia-placeholder" hidden data-flag="assinatura_recorrente"></div>
@@ -517,7 +517,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
       const freteRes = await fetch(`${API_BASE}/api/calcular-frete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cep, pesoKg, subtotal: produtoTradicional ? produtoTradicional.preco : 32.01 })
+        body: JSON.stringify({ cep, pesoKg, subtotal: produtoTradicional ? produtoTradicional.preco : 32.00 })
       });
       if (!freteRes.ok) throw new Error('Não foi possível calcular o frete.');
       const frete = await freteRes.json();
