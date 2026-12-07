@@ -508,39 +508,15 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     Lightbox.open(imgs, alts, idx);
   });
 
-  // Seletor de moagem: só troca qual id vai pro carrinho -- preço é o
-  // mesmo pros dois SKUs (lido do catálogo real, nunca fixo aqui). Também
-  // esconde os métodos de preparo que exigem moagem fina (espresso, moka) —
-  // só fazem sentido pra quem vai moer na hora, não pra quem comprou moído.
-  const btnComprar = document.getElementById('peBtnComprar');
-  const cardsSoGraos = document.querySelectorAll('[data-preparo-so-graos]');
-  const avisoMoido = document.getElementById('preparoMoidoAviso');
-  function selecionarMoagem(produtoId) {
-    document.querySelectorAll('#peSeletorMoagem button').forEach((b) => {
-      b.classList.toggle('ativo', b.dataset.produtoId === produtoId);
-    });
-    btnComprar.dataset.add = produtoId;
-    const ehGraos = produtoId.includes('grao');
-    cardsSoGraos.forEach((card) => { card.hidden = !ehGraos; });
-    if (avisoMoido) avisoMoido.hidden = ehGraos;
-  }
-  document.querySelectorAll('#peSeletorMoagem button').forEach((btn) => {
-    btn.addEventListener('click', () => selecionarMoagem(btn.dataset.produtoId));
-  });
-
-  // Abre já na opção que a pessoa clicou na vitrine (?sku=... no link "Ver
-  // ficha completa") -- sem isso, quem clicava no Moído caía sempre no
-  // Grãos, que é o padrão.
-  const skuUrl = new URLSearchParams(location.search).get('sku');
-  const skuInicial = (skuUrl === 'cafe-especial-500-moido') ? skuUrl : 'cafe-especial-500-grao';
-  selecionarMoagem(skuInicial);
-
+  // fmt/atualizarPreco precisam existir ANTES do seletor de moagem logo
+  // abaixo -- selecionarMoagem() já chama atualizarPreco() na primeira
+  // execução (pra mostrar o preço certo do SKU inicial), e declarar isso
+  // só depois (como era antes) quebra com "Cannot access 'fmt' before
+  // initialization", já que "const fmt" só existe depois que essa linha roda.
   const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
-  // Preço da ficha nasce fixo no HTML (ver comentário do drip-coffee.html
-  // sobre esse mesmo bug) -- sem isso, se o preço mudar no catálogo, essa
-  // página continua mostrando o valor antigo até alguém lembrar de editar
-  // o HTML também. Preço é o mesmo pros dois SKUs (grão/moído), então não
-  // precisa reatualizar ao trocar a moagem, só quando o catálogo recarrega.
+  // Preço da ficha lido sempre do catálogo real (nunca fixo aqui) -- sem
+  // isso, se o preço mudar no catálogo, essa página continua mostrando o
+  // valor antigo até alguém lembrar de editar o HTML também.
   function atualizarPreco(produto) {
     if (!produto) return;
     document.getElementById('pdPreco').textContent = fmt(produto.preco);
@@ -556,6 +532,45 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
       descontoEl.hidden = true;
     }
   }
+
+  // Seletor de moagem: troca qual id vai pro carrinho E o preço mostrado --
+  // grão e moído podem ter preço diferente (ex.: moído em promoção), não dá
+  // pra assumir que é sempre o mesmo valor (já foi assim, não é mais). Além
+  // disso esconde os métodos de preparo que exigem moagem fina (espresso,
+  // moka) — só fazem sentido pra quem vai moer na hora, não pra quem
+  // comprou moído.
+  const btnComprar = document.getElementById('peBtnComprar');
+  const cardsSoGraos = document.querySelectorAll('[data-preparo-so-graos]');
+  const avisoMoido = document.getElementById('preparoMoidoAviso');
+  // Guarda qual SKU está selecionado AGORA (não só o inicial) -- usado mais
+  // embaixo quando o catálogo real chega da API, pra não voltar mostrando o
+  // preço do SKU inicial se o cliente já tiver trocado grão/moído antes
+  // disso (ver onCatalogLoaded).
+  let skuAtual;
+  function selecionarMoagem(produtoId) {
+    skuAtual = produtoId;
+    document.querySelectorAll('#peSeletorMoagem button').forEach((b) => {
+      b.classList.toggle('ativo', b.dataset.produtoId === produtoId);
+    });
+    btnComprar.dataset.add = produtoId;
+    const ehGraos = produtoId.includes('grao');
+    cardsSoGraos.forEach((card) => { card.hidden = !ehGraos; });
+    if (avisoMoido) avisoMoido.hidden = ehGraos;
+    if (typeof PRODUCTS !== 'undefined') {
+      const produto = PRODUCTS.find((p) => p.id === produtoId);
+      if (produto) atualizarPreco(produto);
+    }
+  }
+  document.querySelectorAll('#peSeletorMoagem button').forEach((btn) => {
+    btn.addEventListener('click', () => selecionarMoagem(btn.dataset.produtoId));
+  });
+
+  // Abre já na opção que a pessoa clicou na vitrine (?sku=... no link "Ver
+  // ficha completa") -- sem isso, quem clicava no Moído caía sempre no
+  // Grãos, que é o padrão.
+  const skuUrl = new URLSearchParams(location.search).get('sku');
+  const skuInicial = (skuUrl === 'cafe-especial-500-moido') ? skuUrl : 'cafe-especial-500-grao';
+  selecionarMoagem(skuInicial);
 
   let produtoEspecial = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === skuInicial) : null;
   if (produtoEspecial) {
@@ -585,7 +600,12 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   const onCatalogLoadedAnterior = window.onCatalogLoaded;
   window.onCatalogLoaded = function () {
     if (typeof onCatalogLoadedAnterior === 'function') onCatalogLoadedAnterior();
-    produtoEspecial = PRODUCTS.find((p) => p.id === skuInicial) || produtoEspecial;
+    // skuAtual (não skuInicial) -- sem isso, quem trocasse pra "Moído" antes
+    // do catálogo real chegar da API veria o preço voltar sozinho pro grão
+    // assim que a API respondesse, com o botão "Moído" continuando marcado
+    // como ativo e o carrinho ainda adicionando o SKU moído: preço na tela
+    // diferente do que ia pagar de verdade.
+    produtoEspecial = PRODUCTS.find((p) => p.id === skuAtual) || produtoEspecial;
     atualizarPreco(produtoEspecial);
   };
 
