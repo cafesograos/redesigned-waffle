@@ -131,7 +131,7 @@ function atualizarAnnounceBar() {
   // frete grátis normal. Só em português, mesmo critério da Black acima.
   // "menor" continua vindo da config de verdade -- só o resto da frase muda.
   if (natalAtiva()) {
-    bar.textContent = `🎁 Peça até 22/12 e garanta no Natal · Frete grátis a partir de R$${menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',')}`;
+    bar.textContent = `🎁 Despachamos em até 1 dia útil · Garanta seu Natal · Frete grátis a partir de R$${menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',')}`;
     return;
   }
   bar.textContent = t('announce_bar', { valor: menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',') });
@@ -204,27 +204,55 @@ freteGratisConfigPronta.then(() => {
   setInterval(atualizarBannerBlackFriday, 1000);
 });
 
-// Edição de Natal (01-25/12/2026) -- liga/desliga sozinha por data, nunca
+// Edição de Natal (01-28/12/2026, pedido do dono 08/12/2026 -- desliga dia 28,
+// alguns dias depois do Natal em si) -- liga/desliga sozinha por data, nunca
 // editada na mão depois de publicada (mesma ideia da Black Friday). Diferente
 // da Black, não mexe em preço/frete/estoque -- só troca mensagem e visual --
 // por isso a data fica fixa aqui mesmo, sem depender de nenhuma config do
 // backend. ?teste-natal=1 na URL força mostrar fora da janela real, só pra
 // conferir o visual (nunca usado pra decidir nada que afete cobrança).
 const NATAL_INICIO = Date.parse('2026-12-01T00:00:00-03:00');
-const NATAL_FIM = Date.parse('2026-12-25T23:59:59-03:00');
+const NATAL_FIM = Date.parse('2026-12-28T23:59:59-03:00');
 function natalAtiva() {
   if (new URLSearchParams(location.search).get('teste-natal') === '1') return true;
   const agora = Date.now();
   return agora >= NATAL_INICIO && agora <= NATAL_FIM;
 }
+// Black sempre vence se as duas datas um dia se encostarem (nunca aconteceu
+// até hoje, mas as duas são configuráveis -- a Black pelo backend, a Natal
+// aqui -- então não dá pra confiar só nisso nunca acontecer). Usada em TUDO
+// que é visual de Natal (header, hero, fotos de produto), não só na barra do
+// topo (atualizarAnnounceBar já guarda a Black primeiro, por conta própria).
+function edicaoNatalAtiva() {
+  return natalAtiva() && !blackFridayAtiva();
+}
+// Fotos com tema de Natal que alguns produtos ganharam (08/12/2026) -- troca
+// pra versão normal sozinha quando a Natal acabar (pedido do dono: "fica até
+// dia 28/12, depois volta ao normal"), em vez de ficar uma foto de Natal
+// perdida no ar em janeiro só porque alguém esqueceu de trocar na mão. Chave
+// é o caminho normal (o que já está em PRODUCTS), valor é a versão de Natal.
+const IMAGENS_NATAL = {
+  'assets/produto-tradicional-250.jpg': 'assets/produto-tradicional-250-natal.jpg',
+  'assets/produto-combo-experiencia.jpg': 'assets/produto-combo-experiencia-natal.jpg',
+  'assets/produto-combo-classicos.jpg': 'assets/produto-combo-classicos-natal.jpg',
+  'assets/produto-combo-trio.jpg': 'assets/produto-combo-trio-natal.jpg'
+};
+// Usada tanto por montarCardProdutoHtml (card novo) quanto por renderProducts
+// (card já existente, re-sincronizado) -- um só lugar decidindo qual foto
+// mostrar, pra nunca ficar uma tela com a de Natal e outra com a normal.
+function imagemAtual(p) {
+  if (!p.img) return p.img;
+  return (edicaoNatalAtiva() && IMAGENS_NATAL[p.img]) || p.img;
+}
+// Mesma troca, pro array usado na galeria em tela cheia (Lightbox) -- sem
+// isso, o card mostrava a foto de Natal mas clicar pra ampliar abria a foto
+// normal, incoerente com o que a pessoa acabou de clicar.
+function imagensAtuais(p) {
+  if (!p.imgs) return p.imgs;
+  return p.imgs.map((img) => (edicaoNatalAtiva() && IMAGENS_NATAL[img]) || img);
+}
 function atualizarNatal() {
-  // Black sempre vence se as duas datas um dia se encostarem (nunca
-  // aconteceu até hoje, mas as duas são configuráveis -- a Black pelo
-  // backend, a Natal aqui -- então não dá pra confiar só no comentário "nunca
-  // junto"). "ativa" (não natalAtiva() direto) é usado em TUDO abaixo, senão
-  // só a barra do topo (atualizarAnnounceBar, que já guarda a Black primeiro)
-  // ficaria certa e o resto da página (header, hero) continuava em modo Natal.
-  const ativa = natalAtiva() && !blackFridayAtiva();
+  const ativa = edicaoNatalAtiva();
   document.documentElement.classList.toggle('natal-ativo', ativa);
 
   // Ornamento ao lado da logo em TODA página -- inserido pelo JS em vez de
@@ -241,6 +269,22 @@ function atualizarNatal() {
       }
     } else if (orn) {
       orn.remove();
+    }
+  });
+
+  // Varredura genérica: qualquer <img> na página (não só os cards de produto
+  // sincronizados por renderProducts/montarCardProdutoHtml) cujo src bata com
+  // uma chave (ou valor) de IMAGENS_NATAL troca sozinha -- cobre atalhos
+  // estáticos sem data-id, como os cards de "Comece por aqui" na home, que
+  // nunca passam pelo ciclo normal de renderização do catálogo.
+  document.querySelectorAll('img').forEach((img) => {
+    const atual = img.getAttribute('src');
+    if (!atual) return;
+    if (ativa && IMAGENS_NATAL[atual]) {
+      img.setAttribute('src', IMAGENS_NATAL[atual]);
+    } else if (!ativa) {
+      const normal = Object.keys(IMAGENS_NATAL).find((k) => IMAGENS_NATAL[k] === atual);
+      if (normal) img.setAttribute('src', normal);
     }
   });
 
@@ -273,7 +317,7 @@ function atualizarNatal() {
   if (seloEl) seloEl.textContent = ativa ? t('selo_presente_natal') : t('selo_mais_vendido');
   const imgEl = heroProduto.querySelector('img');
   if (imgEl) {
-    imgEl.src = ativa ? 'assets/produto-combo-experiencia.jpg' : 'assets/produto-drip-coffee.jpg';
+    imgEl.src = ativa ? IMAGENS_NATAL['assets/produto-combo-experiencia.jpg'] : 'assets/produto-drip-coffee.jpg';
     imgEl.alt = ativa && combo ? nomeProduto(combo) : 'Drip Coffee: Unidade';
   }
   const strongEl = heroProduto.querySelector('strong');
@@ -507,7 +551,7 @@ function montarCardProdutoHtml(p) {
     <article class="produto-card" id="produto-${id}" data-id="${id}" data-categoria="${escapeHtml((p.categorias || []).join(' '))}">
       ${textoBadge ? `<span class="produto-badge${textoBadge.toUpperCase() === 'PROMOÇÃO' ? ' badge-sale' : ''}"${p.badge.includes('SCA') ? ` title="${escapeHtml(t('sca_tooltip'))}"` : ''}>${escapeHtml(textoBadge)}</span>` : ''}
       <span class="produto-badge-black" hidden></span>
-      <div class="produto-img"${p.imgs ? ` data-gallery="${id}"` : ''}>${p.img ? `<img src="${escapeHtml(p.img)}" alt="${nome}" loading="lazy">` : ''}</div>
+      <div class="produto-img"${p.imgs ? ` data-gallery="${id}"` : ''}>${p.img ? `<img src="${escapeHtml(imagemAtual(p))}" alt="${nome}" loading="lazy">` : ''}</div>
       <div class="produto-info">
         <h3>${nome}</h3>
         <p>${descricao}</p>
@@ -567,7 +611,14 @@ function renderProducts() {
     if (h3) h3.textContent = nomeProduto(p);
     if (descEl) descEl.textContent = descricaoProduto(p);
     if (btn) btn.textContent = t('add_button');
-    if (img) img.alt = nomeProduto(p);
+    if (img) {
+      img.alt = nomeProduto(p);
+      // Foto de Natal entra/sai sozinha aqui também -- sem isso, um card que
+      // já nasceu no HTML estático (ex.: os 6 fixos em index.html) nunca
+      // trocava de foto quando a Edição de Natal ligava/desligava, só os
+      // cards montados do zero por montarCardProdutoHtml() pegavam a certa.
+      if (p.img) img.src = imagemAtual(p);
+    }
     // Preço/desconto também precisam ser sincronizados aqui -- sem isso, um
     // card que já nasceu no HTML estático (ver comentário acima de
     // produtosGrid) nunca atualiza o preço mostrado quando o catálogo muda,
@@ -703,7 +754,7 @@ document.addEventListener('click', (e) => {
   if (galleryEl) {
     const product = PRODUCTS.find(p => p.id === galleryEl.dataset.gallery);
     if (product) {
-      Lightbox.open(product.imgs, nomeProduto(product));
+      Lightbox.open(imagensAtuais(product), nomeProduto(product));
       if (window.gtag) {
         gtag('event', 'view_item', {
           currency: 'BRL',
@@ -1255,7 +1306,7 @@ function injetarSchemaProdutos() {
     '@type': 'Product',
     name: p.nome,
     description: p.descricao,
-    image: `${location.origin}/${p.img}`,
+    image: `${location.origin}/${imagemAtual(p)}`,
     sku: p.id,
     brand: { '@type': 'Brand', name: 'Café Só Grãos' },
     offers: {

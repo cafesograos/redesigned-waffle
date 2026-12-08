@@ -175,7 +175,7 @@ const Cart = {
         const row = document.createElement('div');
         row.className = 'cart-item';
         row.innerHTML = `
-          <div class="cart-item-thumb">${p.img ? `<img src="${esc(p.img)}" alt="${nomeEsc}">` : ''}</div>
+          <div class="cart-item-thumb">${p.img ? `<img src="${esc(typeof imagemAtual === 'function' ? imagemAtual(p) : p.img)}" alt="${nomeEsc}">` : ''}</div>
           <div class="cart-item-info">
             <strong>${nomeEsc}</strong>
             <span>R$ ${p.preco.toFixed(2).replace('.', ',')}</span>
