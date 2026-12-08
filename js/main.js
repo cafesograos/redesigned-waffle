@@ -126,6 +126,14 @@ function atualizarAnnounceBar() {
   }
   if (!FRETE_GRATIS_CONFIG) return;
   const menor = Math.min(...FRETE_GRATIS_CONFIG.faixas.map((f) => f.minimo));
+  // Durante a Natal (depois da Black, nunca junto -- a Black sempre vem
+  // antes), a barra do topo avisa o prazo de entrega em vez do aviso de
+  // frete grátis normal. Só em português, mesmo critério da Black acima.
+  // "menor" continua vindo da config de verdade -- só o resto da frase muda.
+  if (natalAtiva()) {
+    bar.textContent = `🎁 Peça até 22/12 e garanta no Natal · Frete grátis a partir de R$${menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',')}`;
+    return;
+  }
   bar.textContent = t('announce_bar', { valor: menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',') });
 }
 freteGratisConfigPronta.then(atualizarAnnounceBar);
@@ -136,6 +144,7 @@ freteGratisConfigPronta.then(atualizarAnnounceBar);
 setInterval(() => {
   atualizarAnnounceBar();
   atualizarAraraquaraSubtitle();
+  if (typeof atualizarNatal === 'function') atualizarNatal();
   if (typeof Cart !== 'undefined') Cart.render();
   if (typeof renderProducts === 'function') renderProducts();
 }, 60000);
@@ -194,6 +203,88 @@ freteGratisConfigPronta.then(() => {
   atualizarBannerBlackFriday();
   setInterval(atualizarBannerBlackFriday, 1000);
 });
+
+// Edição de Natal (01-25/12/2026) -- liga/desliga sozinha por data, nunca
+// editada na mão depois de publicada (mesma ideia da Black Friday). Diferente
+// da Black, não mexe em preço/frete/estoque -- só troca mensagem e visual --
+// por isso a data fica fixa aqui mesmo, sem depender de nenhuma config do
+// backend. ?teste-natal=1 na URL força mostrar fora da janela real, só pra
+// conferir o visual (nunca usado pra decidir nada que afete cobrança).
+const NATAL_INICIO = Date.parse('2026-12-01T00:00:00-03:00');
+const NATAL_FIM = Date.parse('2026-12-25T23:59:59-03:00');
+function natalAtiva() {
+  if (new URLSearchParams(location.search).get('teste-natal') === '1') return true;
+  const agora = Date.now();
+  return agora >= NATAL_INICIO && agora <= NATAL_FIM;
+}
+function atualizarNatal() {
+  // Black sempre vence se as duas datas um dia se encostarem (nunca
+  // aconteceu até hoje, mas as duas são configuráveis -- a Black pelo
+  // backend, a Natal aqui -- então não dá pra confiar só no comentário "nunca
+  // junto"). "ativa" (não natalAtiva() direto) é usado em TUDO abaixo, senão
+  // só a barra do topo (atualizarAnnounceBar, que já guarda a Black primeiro)
+  // ficaria certa e o resto da página (header, hero) continuava em modo Natal.
+  const ativa = natalAtiva() && !blackFridayAtiva();
+  document.documentElement.classList.toggle('natal-ativo', ativa);
+
+  // Ornamento ao lado da logo em TODA página -- inserido pelo JS em vez de
+  // editar o <header> de cada página na mão; some sozinho quando a Natal
+  // acabar, mesmo numa aba que ficou aberta atravessando a virada.
+  document.querySelectorAll('.logo').forEach((logo) => {
+    const orn = logo.querySelector('.natal-ornamento');
+    if (ativa) {
+      if (!orn) {
+        const span = document.createElement('span');
+        span.className = 'natal-ornamento';
+        span.textContent = '🎄';
+        logo.appendChild(span);
+      }
+    } else if (orn) {
+      orn.remove();
+    }
+  });
+
+  // Hero da home (só existe em index.html) -- todo valor "normal" abaixo é
+  // escrito na hora (não lido do HTML), pra sempre refletir o idioma atual
+  // certo mesmo numa troca de idioma bem na virada da Natal pro normal.
+  const heroText = document.querySelector('.hero-text');
+  const heroProduto = document.querySelector('.hero-produto');
+  if (!heroText || !heroProduto) return; // outras páginas não têm hero
+
+  const eyebrowEl = heroText.querySelector('.eyebrow');
+  if (eyebrowEl) eyebrowEl.textContent = ativa ? t('hero_eyebrow_natal') : t('hero_eyebrow');
+  const h1El = heroText.querySelector('h1');
+  if (h1El) h1El.textContent = ativa ? t('hero_title_natal') : t('hero_title');
+  const subEl = heroText.querySelector('.hero-sub');
+  if (subEl) subEl.textContent = ativa ? t('hero_subtitle_natal') : t('hero_subtitle');
+  const ctaEl = heroText.querySelector('.hero-ctas .btn-primary');
+  if (ctaEl) {
+    ctaEl.textContent = ativa ? t('hero_cta_natal') : t('hero_cta');
+    ctaEl.setAttribute('href', ativa ? 'index.html?categoria=kits#produtos' : '#produtos');
+  }
+
+  // Produto em destaque: Combo Experiência (já vem com caixa de presente,
+  // perfeito pro Natal) no lugar do Drip Coffee de sempre.
+  const combo = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === 'combo-experiencia-so-graos') : null;
+  heroProduto.setAttribute('href', ativa
+    ? 'index.html?categoria=kits#produto-combo-experiencia-so-graos'
+    : 'drip-coffee.html?sku=drip-coffee-unidade');
+  const seloEl = heroProduto.querySelector('.hero-produto-selo');
+  if (seloEl) seloEl.textContent = ativa ? t('selo_presente_natal') : t('selo_mais_vendido');
+  const imgEl = heroProduto.querySelector('img');
+  if (imgEl) {
+    imgEl.src = ativa ? 'assets/produto-combo-experiencia.jpg' : 'assets/produto-drip-coffee.jpg';
+    imgEl.alt = ativa && combo ? nomeProduto(combo) : 'Drip Coffee: Unidade';
+  }
+  const strongEl = heroProduto.querySelector('strong');
+  if (strongEl) strongEl.textContent = ativa && combo ? nomeProduto(combo) : t('comece_card3_produto');
+}
+freteGratisConfigPronta.then(atualizarNatal);
+// Reavaliada a cada troca de idioma dentro do onLanguageChange principal
+// (mais abaixo no arquivo) e a cada 60s junto com a Black (ver setInterval
+// logo depois dele) -- não encadeia aqui porque esse onLanguageChange
+// principal é quem de fato sobrevive (é redefinido direto, sem encadear,
+// mais abaixo); um gancho aqui seria sobrescrito e nunca chamado.
 
 // Subtítulo da página de Araraquara: mesma ideia da barra do topo, mas com
 // o valor da faixa "araraquara-regiao" -- muda sozinho se a config mudar,
@@ -1451,6 +1542,11 @@ window.onLanguageChange = function () {
   // mudado na hora.
   if (document.getElementById('bannerBlackFriday')) atualizarBannerBlackFriday();
   if (typeof window.renderAvaliacoesNoIdioma === 'function') window.renderAvaliacoesNoIdioma();
+  // Sem isso, o hero de Natal (ver atualizarNatal() mais acima) voltava pro
+  // texto normal ao trocar de idioma -- aplicarTraducoes() já reescreve o
+  // h1/eyebrow/etc. antes daqui, então sem essa chamada o idioma novo nunca
+  // recebia a versão de Natal daquele texto.
+  atualizarNatal();
 };
 
 // Degradê do hero: em vez de um degradê já pronto parado num pedaço fixo da

@@ -84,6 +84,26 @@ a { text-decoration: none; color: inherit; }
   .banner-black-titulo { font-size: 26px; }
 }
 
+/* Edição de Natal (01/12-25/12/2026, liga/desliga sozinho -- ver natalAtiva()
+   em main.js, mesma ideia da Black Friday). Faixa decorativa só aparece com
+   a classe "natal-ativo" no <html>, nunca direto em .site-header -- assim
+   não precisa editar o HTML de cada página, o JS liga/desliga sozinho. */
+.natal-ativo .site-header::before {
+  content: '';
+  display: block;
+  height: 10px;
+  background: repeating-linear-gradient(90deg,
+    #B3382C 0 24px,
+    var(--verde) 24px 48px,
+    #C9A14A 48px 56px
+  );
+}
+.natal-ornamento {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 10px; font-size: 30px; line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.4));
+}
+
 /* Header */
 .site-header {
   position: sticky; top: 0; z-index: 50;
