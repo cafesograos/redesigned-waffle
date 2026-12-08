@@ -483,11 +483,32 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     document.getElementById('peBtnFrete').dataset.preco = dados.preco;
   }
 
+  // ViewContent só quando o SKU em tela muda por AÇÃO de quem visita (troca
+  // manual ou carregamento inicial) -- não dentro de atualizarSku() direto,
+  // senão onLanguageChange/onCatalogLoaded (que também chamam atualizarSku
+  // pra ressincronizar texto/preço, sem o cliente ter escolhido nada) iam
+  // disparar ViewContent demais: trocar de idioma ou só esperar o catálogo
+  // real chegar da API já contava como "viu o produto de novo" pro Facebook,
+  // inflando as métricas de remarketing sem nenhuma visualização real nova.
+  function dispararViewContent(sku) {
+    const dados = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === sku) : null;
+    if (!dados || !window.fbq) return;
+    fbq('track', 'ViewContent', {
+      content_ids: [dados.id],
+      content_name: dados.nome,
+      content_type: 'product',
+      num_items: 1,
+      currency: 'BRL',
+      value: dados.preco
+    });
+  }
+
   document.querySelectorAll('#pdSeletor .pe-opcao').forEach((opcao) => {
     opcao.addEventListener('click', () => {
       document.querySelectorAll('#pdSeletor .pe-opcao').forEach((o) => o.classList.remove('ativo'));
       opcao.classList.add('ativo');
       atualizarSku(opcao.dataset.sku);
+      dispararViewContent(opcao.dataset.sku);
     });
   });
 
@@ -500,18 +521,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     o.classList.toggle('ativo', o.dataset.sku === skuInicial);
   });
   atualizarSku(skuInicial);
-
-  if (window.fbq) {
-    const produtoDrip = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === skuInicial) : null;
-    fbq('track', 'ViewContent', {
-      content_ids: [skuInicial],
-      content_name: produtoDrip ? produtoDrip.nome : 'Drip Coffee',
-      content_type: 'product',
-      num_items: 1,
-      currency: 'BRL',
-      value: produtoDrip ? produtoDrip.preco : 4.50
-    });
-  }
+  dispararViewContent(skuInicial);
 
   const onLangChangeAnterior = window.onLanguageChange;
   window.onLanguageChange = function () {

@@ -558,7 +558,23 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     if (avisoMoido) avisoMoido.hidden = ehGraos;
     if (typeof PRODUCTS !== 'undefined') {
       const produto = PRODUCTS.find((p) => p.id === produtoId);
-      if (produto) atualizarPreco(produto);
+      if (produto) {
+        atualizarPreco(produto);
+        // ViewContent a cada troca de grão/moído -- sem isso, o pixel sempre
+        // reportava o SKU/preço inicial pro Facebook/Instagram, mesmo depois
+        // do cliente trocar (remarketing e relatório de valor por
+        // visualização ficavam com o produto/preço errado).
+        if (window.fbq) {
+          fbq('track', 'ViewContent', {
+            content_ids: [produto.id],
+            content_name: produto.nome,
+            content_type: 'product',
+            num_items: 1,
+            currency: 'BRL',
+            value: produto.preco
+          });
+        }
+      }
     }
   }
   document.querySelectorAll('#peSeletorMoagem button').forEach((btn) => {
@@ -572,19 +588,10 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   const skuInicial = (skuUrl === 'cafe-especial-500-moido') ? skuUrl : 'cafe-especial-500-grao';
   selecionarMoagem(skuInicial);
 
+  // preço e ViewContent do SKU inicial já saem do selecionarMoagem(skuInicial)
+  // ali em cima -- não repete aqui pra não disparar o ViewContent 2x no load.
   let produtoEspecial = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === skuInicial) : null;
   if (produtoEspecial) {
-    atualizarPreco(produtoEspecial);
-    if (window.fbq) {
-      fbq('track', 'ViewContent', {
-        content_ids: [produtoEspecial.id],
-        content_name: produtoEspecial.nome,
-        content_type: 'product',
-        num_items: 1,
-        currency: 'BRL',
-        value: produtoEspecial.preco
-      });
-    }
     const onLangChangeAnterior = window.onLanguageChange;
     window.onLanguageChange = function () {
       if (typeof onLangChangeAnterior === 'function') onLangChangeAnterior();
