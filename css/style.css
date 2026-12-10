@@ -793,6 +793,38 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
    não só Araraquara. */
 .cart-retirada-araraquara[hidden] { display: none; }
 .cart-retirada-araraquara input { width: auto; margin: 2px 0 0; flex-shrink: 0; }
+
+/* Dica de frete mostrada no carrinho antes do CEP ser calculado -- some
+   sozinha assim que o frete real chega (ver Cart.render em cart.js), pra
+   não ficar um valor genérico ao lado do valor real já calculado. */
+.cart-frete-dica {
+  font-size: 12px; color: var(--laranja-dark); background: #FDF0DD;
+  padding: 8px 10px; border-radius: 8px; margin: 0 0 12px;
+}
+.cart-frete-dica[hidden] { display: none; }
+
+/* Saída pro WhatsApp dentro do carrinho (passo 1) -- mesmo destino dos
+   outros 52 links "Pedir no WhatsApp" do site (atendimento humano do João,
+   não o número oficial da API), só com texto voltado a quem já estava no
+   meio do checkout. */
+.cart-whatsapp-exit {
+  display: block; text-align: center; font-size: 13px; color: var(--verde);
+  text-decoration: underline; margin-top: 12px;
+}
+.cart-whatsapp-exit:hover { color: var(--verde-dark); }
+
+.checkout-voltar {
+  background: none; border: none; padding: 0; margin-bottom: 10px;
+  font-size: 13px; color: var(--text-soft); text-decoration: underline; cursor: pointer;
+}
+
+.cart-campo-explicacao { font-size: 12px; color: var(--text-soft); margin: -4px 0 10px; }
+.cart-campo-erro {
+  font-size: 12px; color: #B7791F; background: #FDF0DD; border-radius: 8px;
+  padding: 6px 10px; margin: -4px 0 10px;
+}
+.cart-campo-erro[hidden] { display: none; }
+
 .cart-item-brinde .cart-item-info strong { color: var(--laranja-dark); }
 .cart-item-brinde .cart-item-info span { color: var(--laranja-dark); font-weight: 700; }
 

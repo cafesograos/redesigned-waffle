@@ -390,27 +390,39 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
 
     <div class="cart-entrega" id="cartEntrega">
       <h4 data-i18n="cart_entrega_title">Dados de entrega</h4>
-      <div class="entrega-row">
-        <input type="text" id="inCep" data-i18n-placeholder="cart_ph_cep" placeholder="CEP" maxlength="9" inputmode="numeric">
-        <button class="btn btn-outline" id="btnCalcularFrete" type="button" data-i18n="cart_btn_calcular_frete">Calcular frete</button>
-      </div>
-      <p class="entrega-status" id="entregaStatus"></p>
+      <p class="cart-frete-dica" id="cartFreteDica" data-i18n="cart_frete_dica">Frete grátis a partir de R$100, conforme a sua região — calcule abaixo pro seu CEP.</p>
 
-      <div id="enderecoFields" class="entrega-fields" hidden>
-        <input type="text" id="inEndereco" data-i18n-placeholder="cart_ph_rua" placeholder="Rua" readonly>
+      <div id="checkoutPasso1">
+        <div class="entrega-row">
+          <input type="text" id="inCep" data-i18n-placeholder="cart_ph_cep" placeholder="CEP" maxlength="9" inputmode="numeric">
+          <button class="btn btn-outline" id="btnCalcularFrete" type="button" data-i18n="cart_btn_calcular_frete">Calcular frete</button>
+        </div>
+        <p class="entrega-status" id="entregaStatus"></p>
+
+        <div id="enderecoFields" class="entrega-fields" hidden>
+          <input type="text" id="inEndereco" data-i18n-placeholder="cart_ph_rua" placeholder="Rua" readonly>
+          <input type="text" id="inBairroCidade" readonly>
+          <input type="text" id="inNome" data-i18n-placeholder="cart_ph_nome" placeholder="Nome completo">
+          <input type="tel" id="inTelefone" data-i18n-placeholder="cart_ph_telefone" placeholder="Telefone / WhatsApp">
+          <label class="cart-retirada-araraquara" id="cartRetiradaAraraquara" hidden>
+            <input type="checkbox" id="inRetiradaAraraquara">
+            Prefiro retirar no nosso endereço em Araraquara (sem custo de frete)
+          </label>
+          <button type="button" class="btn btn-primary btn-block" id="btnContinuarEntrega" data-i18n="cart_continuar_btn">Continuar</button>
+        </div>
+        <a href="https://wa.me/5516996285312?text=Ol%C3%A1!%20Quero%20fazer%20um%20pedido%20de%20caf%C3%A9." target="_blank" rel="noopener noreferrer" class="cart-whatsapp-exit" data-i18n="cart_whatsapp_exit">Prefere pedir pelo WhatsApp?</a>
+      </div>
+
+      <div id="checkoutPasso2" class="entrega-fields" hidden>
+        <button type="button" class="checkout-voltar" id="btnVoltarEntrega" data-i18n="cart_voltar_btn">← Voltar</button>
         <div class="entrega-row entrega-row-numero">
           <input type="text" id="inNumero" data-i18n-placeholder="cart_ph_numero" placeholder="Número">
           <input type="text" id="inComplemento" data-i18n-placeholder="cart_ph_complemento" placeholder="Complemento (opcional)">
         </div>
-        <input type="text" id="inBairroCidade" readonly>
-        <input type="text" id="inNome" data-i18n-placeholder="cart_ph_nome" placeholder="Nome completo">
         <input type="email" id="inEmail" data-i18n-placeholder="cart_ph_email" placeholder="E-mail">
-        <input type="tel" id="inTelefone" data-i18n-placeholder="cart_ph_telefone" placeholder="Telefone / WhatsApp">
         <input type="text" id="inCpf" data-i18n-placeholder="cart_ph_cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
-        <label class="cart-retirada-araraquara" id="cartRetiradaAraraquara" hidden>
-          <input type="checkbox" id="inRetiradaAraraquara">
-          Prefiro retirar no nosso endereço em Araraquara (sem custo de frete)
-        </label>
+        <p class="cart-campo-explicacao" data-i18n="cart_cpf_explicacao">Pedimos o CPF porque ele é necessário para emitir a nota fiscal e para o envio.</p>
+        <p class="cart-campo-erro" id="erroInlineCpf" hidden></p>
         <button type="button" class="cart-cnpj-toggle" id="btnMostrarCnpj">Precisa de nota com CNPJ?</button>
         <input type="text" id="inCnpj" data-i18n-placeholder="cart_ph_cnpj" placeholder="CNPJ (opcional, se quiser nota fiscal)" inputmode="numeric" maxlength="18" hidden>
         <button type="button" class="cart-cnpj-toggle" id="btnMostrarCupom" data-i18n="cart_btn_mostrar_cupom">Tem um cupom de desconto?</button>

@@ -137,12 +137,27 @@ function atualizarAnnounceBar() {
   bar.textContent = t('announce_bar', { valor: menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',') });
 }
 freteGratisConfigPronta.then(atualizarAnnounceBar);
+
+// Dica de frete grátis dentro do próprio carrinho, mostrada antes da pessoa
+// calcular o CEP (pedido do dono, 10/12/2026 -- diagnóstico do funil mostrou
+// quase ninguém preenchendo nada depois de ver o frete, hipótese de "susto"
+// com o valor sem nenhum contexto antes). Mesma faixa mais barata usada na
+// barra do topo -- Cart.render() (cart.js) decide quando esconder (depois
+// que o frete real do CEP chega).
+function atualizarFreteDica() {
+  const el = document.getElementById('cartFreteDica');
+  if (!el || !FRETE_GRATIS_CONFIG) return;
+  const menor = Math.min(...FRETE_GRATIS_CONFIG.faixas.map((f) => f.minimo));
+  el.textContent = t('cart_frete_dica', { valor: menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',') });
+}
+freteGratisConfigPronta.then(atualizarFreteDica);
 // Reavalia a cada minuto -- cobre quem deixa a aba aberta bem na virada do
 // início/fim da promoção (00h de sexta, fim de domingo/prorrogação),
 // atualizando a barra, o carrinho e o banner sozinhos, sem precisar
 // recarregar a página.
 setInterval(() => {
   atualizarAnnounceBar();
+  atualizarFreteDica();
   atualizarAraraquaraSubtitle();
   if (typeof atualizarNatal === 'function') atualizarNatal();
   if (typeof Cart !== 'undefined') Cart.render();
@@ -1142,6 +1157,71 @@ function esconderErroCheckout() {
   if (Cart.frete) avisoEl.hidden = true;
 }
 
+// Checkout em 2 passos (pedido do dono, 10/12/2026 -- o diagnóstico do funil
+// mostrou que de quem calcula o frete, quase ninguém chega a preencher
+// qualquer campo depois -- ver funil_cep_calculado x funil_campo_preenchido).
+// Passo 1 pede só CEP, nome e telefone -- ao avançar, salva um registro de
+// "carrinho abandonado" (nome, telefone, CEP, itens) pra IA do WhatsApp
+// poder tentar recuperar depois caso a pessoa não finalize a compra; passo 2
+// (número, e-mail, CPF) só aparece a partir daí, e o botão "Finalizar
+// compra" do rodapé só libera depois que o passo 2 estiver visível (ver
+// checkoutBtn.disabled em Cart.render, cart.js).
+function salvarCarrinhoAbandonado() {
+  // Fire-and-forget de propósito -- isso é só um dado auxiliar pro WhatsApp
+  // tentar recuperar depois; uma falha aqui nunca pode travar quem está
+  // avançando de verdade pro passo 2 do checkout.
+  fetch(`${API_BASE}/api/carrinho-abandonado`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nome: document.getElementById('inNome').value.trim(),
+      telefone: document.getElementById('inTelefone').value.trim(),
+      cep: Cart.entrega.cep || '',
+      itens: Cart.toLineItems(),
+      valor: Cart.grandTotal()
+    })
+  }).catch((err) => console.warn('Não foi possível salvar o carrinho abandonado (não afeta o checkout):', err));
+}
+
+document.getElementById('btnContinuarEntrega').addEventListener('click', () => {
+  const nome = document.getElementById('inNome').value.trim();
+  const telefone = document.getElementById('inTelefone').value.trim();
+  if (!nome) { mostrarErroCheckout(t('msg_preencha_step1'), 'inNome'); return; }
+  if (telefone.replace(/\D/g, '').length < 10) { mostrarErroCheckout(t('msg_preencha_step1'), 'inTelefone'); return; }
+  esconderErroCheckout();
+  salvarCarrinhoAbandonado();
+  document.getElementById('checkoutPasso1').hidden = true;
+  document.getElementById('checkoutPasso2').hidden = false;
+  document.getElementById('inNumero').focus();
+  Cart.render();
+});
+
+document.getElementById('btnVoltarEntrega').addEventListener('click', () => {
+  document.getElementById('checkoutPasso2').hidden = true;
+  document.getElementById('checkoutPasso1').hidden = false;
+  Cart.render();
+});
+
+// CPF: formata ###.###.###-## enquanto a pessoa digita e mostra um erro
+// logo abaixo do campo ao sair dele (em vez de só na hora de finalizar a
+// compra) -- a validação que de fato bloqueia o pagamento continua só em
+// finalizarCheckout() (cpfValido), nunca duplicada ou trocada aqui.
+document.getElementById('inCpf').addEventListener('input', (e) => {
+  const digitos = e.target.value.replace(/\D/g, '').slice(0, 11);
+  let formatado = digitos;
+  if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+  else if (digitos.length > 6) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+  else if (digitos.length > 3) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+  e.target.value = formatado;
+});
+document.getElementById('inCpf').addEventListener('blur', (e) => {
+  const erroEl = document.getElementById('erroInlineCpf');
+  const digitos = e.target.value.replace(/\D/g, '');
+  if (!digitos || cpfValido(digitos)) { erroEl.hidden = true; return; }
+  erroEl.textContent = t('msg_cpf_invalido');
+  erroEl.hidden = false;
+});
+
 let checkoutEmAndamento = false;
 document.getElementById('checkoutBtn').addEventListener('click', async () => {
   // Clique duplo rodava a validação duas vezes antes do botão desabilitar
@@ -1586,6 +1666,7 @@ window.onLanguageChange = function () {
   renderProducts();
   Cart.render();
   atualizarAnnounceBar();
+  atualizarFreteDica();
   atualizarAraraquaraSubtitle();
   // Sem isso, o título/texto do banner (e os rótulos "dia/h/min/seg" da
   // contagem) só atualizavam no próximo tick do setInterval de 1s -- até lá

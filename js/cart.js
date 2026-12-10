@@ -259,10 +259,21 @@ const Cart = {
     document.getElementById('cartTotal').textContent =
       'R$ ' + this.grandTotal().toFixed(2).replace('.', ',');
 
+    // Dica de frete grátis mostrada antes do CEP ser calculado -- some
+    // sozinha assim que o frete real chega (nunca junto, senão fica um valor
+    // genérico ao lado do valor de verdade já calculado pro CEP da pessoa).
+    const freteDicaEl = document.getElementById('cartFreteDica');
+    if (freteDicaEl) freteDicaEl.hidden = count === 0 || !!this.frete;
+
     const entregaEl = document.getElementById('cartEntrega');
     entregaEl.style.display = count === 0 ? 'none' : 'block';
 
-    document.getElementById('checkoutBtn').disabled = count === 0 || !this.frete;
+    // Checkout em 2 passos (ver main.js, btnContinuarEntrega): "Finalizar
+    // compra" só libera depois que o passo 2 (número/e-mail/CPF) aparecer --
+    // sem essa trava, clicar direto no botão do rodapé validava campos que
+    // ainda estavam escondidos no passo 2, sem a pessoa nunca ter visto eles.
+    const passo2El = document.getElementById('checkoutPasso2');
+    document.getElementById('checkoutBtn').disabled = count === 0 || !this.frete || !!(passo2El && passo2El.hidden);
     // Sem isso, depois de remover/alterar a quantidade de um item o frete
     // zerava (precisa recalcular pro peso novo) mas nada na tela avisava —
     // o botão só ficava com uma cor um pouco mais clara, fácil de não notar
