@@ -966,8 +966,13 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
    bloco de 800px abaixo porque esse outro bloco cuida de ajuste cosmético
    (texto menor, imagem de hero mobile, etc.) que não faz sentido ainda
    numa tela de tablet/notebook estreito -- só o problema de espaço do
-   cabeçalho precisa resolver mais cedo. */
-@media (max-width: 1160px) {
+   cabeçalho precisa resolver mais cedo.
+   Breakpoint corrigido de 1160px pra 1220px em 10/12/2026: a conta de
+   01/12 não incluía os dois gaps de 32px do flex (.header-inner) nem o
+   padding de 24px de cada lado, então o nav ainda vazava do header entre
+   1161px e ~1208px -- reproduzido ao vivo na janela não-maximizada do
+   dono (1197px), onde "CARRINHO (0)" aparecia cortado na borda direita. */
+@media (max-width: 1220px) {
   /* Mesmo raciocínio do nav completo logo abaixo: hero-text (600px) + gap
      (40px) + hero-produto (220px) só cabem confortavelmente a partir de
      ~1160px (medição real feita antes, não chute) -- abaixo disso o card
