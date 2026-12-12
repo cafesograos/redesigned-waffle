@@ -394,16 +394,17 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
 
       <div id="checkoutPasso1">
         <div class="entrega-row">
-          <input type="text" id="inCep" data-i18n-placeholder="cart_ph_cep" placeholder="CEP" maxlength="9" inputmode="numeric">
+          <input type="text" id="inCep" data-i18n-placeholder="cart_ph_cep" placeholder="CEP" maxlength="9" inputmode="numeric" autocomplete="postal-code">
           <button class="btn btn-outline" id="btnCalcularFrete" type="button" data-i18n="cart_btn_calcular_frete">Calcular frete</button>
         </div>
         <p class="entrega-status" id="entregaStatus"></p>
 
         <div id="enderecoFields" class="entrega-fields" hidden>
-          <input type="text" id="inEndereco" data-i18n-placeholder="cart_ph_rua" placeholder="Rua" readonly>
-          <input type="text" id="inBairroCidade" readonly>
-          <input type="text" id="inNome" data-i18n-placeholder="cart_ph_nome" placeholder="Nome completo">
-          <input type="tel" id="inTelefone" data-i18n-placeholder="cart_ph_telefone" placeholder="Telefone / WhatsApp">
+          <input type="text" id="inEndereco" data-i18n-placeholder="cart_ph_rua" placeholder="Rua" readonly autocomplete="address-line1">
+          <input type="text" id="inBairroCidade" readonly autocomplete="address-level2">
+          <p class="cart-secao-divisor" data-i18n="cart_secao_seus_dados">Seus dados</p>
+          <input type="text" id="inNome" data-i18n-placeholder="cart_ph_nome" placeholder="Nome completo" autocomplete="name">
+          <input type="tel" id="inTelefone" data-i18n-placeholder="cart_ph_telefone" placeholder="Telefone / WhatsApp" autocomplete="tel">
           <label class="cart-retirada-araraquara" id="cartRetiradaAraraquara" hidden>
             <input type="checkbox" id="inRetiradaAraraquara">
             Prefiro retirar no nosso endereço em Araraquara (sem custo de frete)
@@ -417,9 +418,9 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
         <button type="button" class="checkout-voltar" id="btnVoltarEntrega" data-i18n="cart_voltar_btn">← Voltar</button>
         <div class="entrega-row entrega-row-numero">
           <input type="text" id="inNumero" data-i18n-placeholder="cart_ph_numero" placeholder="Número">
-          <input type="text" id="inComplemento" data-i18n-placeholder="cart_ph_complemento" placeholder="Complemento (opcional)">
+          <input type="text" id="inComplemento" data-i18n-placeholder="cart_ph_complemento" placeholder="Complemento (opcional)" autocomplete="address-line2">
         </div>
-        <input type="email" id="inEmail" data-i18n-placeholder="cart_ph_email" placeholder="E-mail">
+        <input type="email" id="inEmail" data-i18n-placeholder="cart_ph_email" placeholder="E-mail" autocomplete="email">
         <input type="text" id="inCpf" data-i18n-placeholder="cart_ph_cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
         <p class="cart-campo-explicacao" data-i18n="cart_cpf_explicacao">Pedimos o CPF porque ele é necessário para emitir a nota fiscal e para o envio.</p>
         <p class="cart-campo-erro" id="erroInlineCpf" hidden></p>
