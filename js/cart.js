@@ -57,11 +57,27 @@ const Cart = {
     return this.totalValue() + (this.frete ? this.frete.valor : 0);
   },
 
+  // Recalcula sozinho quando o carrinho muda DEPOIS que a pessoa já tinha
+  // calculado o frete uma vez (this.entrega.cep preenchido) -- sem isso, quem
+  // mexesse na quantidade já na etapa 2 do checkout (que não tem campo de CEP
+  // nem botão "Calcular frete") ficava travado vendo "Calcule o frete antes
+  // de finalizar a compra" sem nenhum jeito de resolver sem voltar pra
+  // etapa 1 e descobrir sozinho que precisava clicar em "Calcular frete" de
+  // novo. calcularFreteCep (definida em main.js, carregado depois deste
+  // arquivo) já lê o CEP direto do campo #inCep, que continua preenchido
+  // mesmo com a etapa 1 escondida.
+  recalcularFreteSeJaTinhaCep() {
+    if (this.entrega && this.entrega.cep && typeof calcularFreteCep === 'function') {
+      calcularFreteCep();
+    }
+  },
+
   add(id) {
     this.items[id] = Math.min(CART_MAX_QTY, (this.items[id] || 0) + 1);
     this.frete = null;
     this.save();
     this.render();
+    this.recalcularFreteSeJaTinhaCep();
 
     const p = PRODUCTS.find(p => p.id === id);
     if (p && window.gtag) {
@@ -88,6 +104,7 @@ const Cart = {
     this.frete = null;
     this.save();
     this.render();
+    this.recalcularFreteSeJaTinhaCep();
   },
 
   setQty(id, qty) {
@@ -97,6 +114,7 @@ const Cart = {
     this.items[id] = qty;
     this.save();
     this.render();
+    this.recalcularFreteSeJaTinhaCep();
   },
 
   totalItems() {
