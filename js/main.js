@@ -11,6 +11,58 @@ function rastrearFunil(nomeEvento, params) {
   if (window.fbq) fbq('trackCustom', nomeEvento, params || {});
 }
 
+// API de Conversões da Meta (Tarefa 2, docs/instrucoes-site-checkout-e-capi.md):
+// guarda de qual campanha a pessoa veio NA PRIMEIRA VISITA (localStorage, não
+// sessionStorage -- precisa sobreviver a vários dias até ela voltar pra
+// comprar) -- só grava se a URL realmente trouxer algum desses parâmetros, e
+// só se ainda não tiver nada guardado, pra não perder a campanha original só
+// porque ela clicou num link qualquer do site sem UTM depois.
+function capturarOrigemCampanha() {
+  // Navegador com armazenamento bloqueado (modo privado em alguns navegadores,
+  // extensão de privacidade) pode lançar erro só de TOCAR no localStorage --
+  // sem o try/catch, isso travava o script inteiro logo no topo do arquivo e
+  // derrubava o carrinho junto, pra todo mundo nesse navegador.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const origem = {
+      source: params.get('utm_source') || '',
+      medium: params.get('utm_medium') || '',
+      campaign: params.get('utm_campaign') || '',
+      content: params.get('utm_content') || '',
+      fbclid: params.get('fbclid') || ''
+    };
+    const temAlgo = Object.values(origem).some(Boolean);
+    if (temAlgo && !localStorage.getItem('origem_campanha')) {
+      localStorage.setItem('origem_campanha', JSON.stringify(origem));
+    }
+  } catch (err) { /* armazenamento bloqueado -- segue sem guardar a origem */ }
+}
+capturarOrigemCampanha();
+
+function lerCookie(nome) {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + nome + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+// _fbc (clique de anúncio) pode não existir como cookie ainda (primeiro
+// clique, antes do pixel gravar) -- nesse caso monta no formato oficial da
+// Meta a partir do fbclid da URL (fb.1.<timestamp_ms>.<fbclid>), senão a
+// correspondência desse clique específico se perde.
+function dadosMetaParaCheckout() {
+  const fbp = lerCookie('_fbp');
+  let fbc = lerCookie('_fbc');
+  if (!fbc) {
+    const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+    if (fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+  }
+  let utm = { source: '', medium: '', campaign: '', content: '' };
+  try {
+    const origemGuardada = JSON.parse(localStorage.getItem('origem_campanha') || 'null');
+    if (origemGuardada) utm = origemGuardada;
+  } catch (err) { /* localStorage corrompido não pode travar o checkout */ }
+  return { fbp, fbc, utm };
+}
+
 let activeFilter = "todos";
 let searchQuery = "";
 // Tira acento pra comparar ("cafe" acha "café") -- erro de digitação comum
@@ -1294,6 +1346,7 @@ async function finalizarCheckout() {
   btn.disabled = true;
   btn.textContent = t('msg_processando');
   try {
+    const { fbp, fbc, utm } = dadosMetaParaCheckout();
     const res = await fetch(`${API_BASE}/api/create-preference`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1302,7 +1355,10 @@ async function finalizarCheckout() {
         frete: Cart.frete.valor,
         cliente: { nome, email, telefone, cpf, cnpj },
         entrega: { ...Cart.entrega, numero, complemento, retirada },
-        cupom
+        cupom,
+        fbp,
+        fbc,
+        utm
       })
     });
     if (!res.ok) {
