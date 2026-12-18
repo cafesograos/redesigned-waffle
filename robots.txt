@@ -3,5 +3,6 @@ Allow: /
 Disallow: /sucesso.html
 Disallow: /falha.html
 Disallow: /pendente.html
+Disallow: /finalizar.html
 
 Sitemap: https://www.cafesograos.com.br/sitemap.xml
