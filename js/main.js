@@ -1073,10 +1073,18 @@ async function calcularFreteCep() {
 
     atualizarOpcaoRetiradaAraraquara(cep);
     aplicarRetiradaNoFrete();
+    esconderErroCheckout();
     Cart.render();
   } catch (err) {
     console.error(err);
     statusEl.textContent = t('msg_frete_erro');
+    // statusEl (#entregaStatus) fica dentro da etapa 1 -- se esse recálculo
+    // automático rodou com a etapa 1 escondida (ver recalcularFreteSeJaTinhaCep
+    // em cart.js), essa mensagem some sem o cliente ver, e ele fica preso no
+    // aviso genérico "Calcule o frete antes" sem saber que precisa voltar e
+    // tentar de novo. mostrarErroCheckout usa #cartAvisoFrete, visível nas
+    // duas etapas.
+    mostrarErroCheckout(t('msg_frete_erro'));
   } finally {
     freteEmAndamento = false;
   }
