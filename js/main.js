@@ -1168,6 +1168,25 @@ function cpfValido(cpf) {
   return resto === parseInt(cpf[10], 10);
 }
 
+// Mesma regra do backend (documentoValido em server.js): CPF só vale com
+// dígito verificador certo, mas cliente estrangeiro sem CPF pode digitar o
+// passaporte (texto de 5 a 20 caracteres, pode ter letra) -- sem isso aqui
+// no site, o backend já aceitava passaporte mas o site barrava antes de
+// chegar lá.
+function documentoValido(valor) {
+  const digitos = String(valor || '').replace(/\D/g, '');
+  if (digitos.length === 11) return cpfValido(digitos);
+  const texto = String(valor || '').trim();
+  return texto.length >= 5 && texto.length <= 20;
+}
+
+// Documento como deve ser mandado pro backend: CPF vira só dígitos (como
+// sempre foi), passaporte vai como foi digitado (pode ter letra).
+function documentoParaApi(valor) {
+  const digitos = String(valor || '').replace(/\D/g, '');
+  return digitos.length === 11 ? digitos : String(valor || '').trim();
+}
+
 // Erro de checkout: usa a mesma nota que já avisava "calcule o frete antes"
 // (existe em todas as páginas que têm carrinho) em vez de alert(), que trava
 // a tela inteira -- reclamação explícita do manual da Black. Foca o campo
@@ -1269,11 +1288,15 @@ document.getElementById('btnVoltarEntrega').addEventListener('click', () => {
   Cart.render();
 });
 
-// CPF: formata ###.###.###-## enquanto a pessoa digita e mostra um erro
-// logo abaixo do campo ao sair dele (em vez de só na hora de finalizar a
-// compra) -- a validação que de fato bloqueia o pagamento continua só em
-// finalizarCheckout() (cpfValido), nunca duplicada ou trocada aqui.
+// CPF: formata ###.###.###-## enquanto a pessoa digita (só quando é só
+// número -- cliente estrangeiro digitando passaporte, que pode ter letra,
+// fica sem máscara nenhuma, só com o limite de 20 caracteres do próprio
+// campo) e mostra um erro logo abaixo do campo ao sair dele (em vez de só
+// na hora de finalizar a compra) -- a validação que de fato bloqueia o
+// pagamento continua só em finalizarCheckout() (documentoValido), nunca
+// duplicada ou trocada aqui.
 document.getElementById('inCpf').addEventListener('input', (e) => {
+  if (/[a-zA-Z]/.test(e.target.value)) return;
   const digitos = e.target.value.replace(/\D/g, '').slice(0, 11);
   let formatado = digitos;
   if (digitos.length > 9) formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
@@ -1283,8 +1306,8 @@ document.getElementById('inCpf').addEventListener('input', (e) => {
 });
 document.getElementById('inCpf').addEventListener('blur', (e) => {
   const erroEl = document.getElementById('erroInlineCpf');
-  const digitos = e.target.value.replace(/\D/g, '');
-  if (!digitos || cpfValido(digitos)) { erroEl.hidden = true; return; }
+  const valor = e.target.value.trim();
+  if (!valor || documentoValido(valor)) { erroEl.hidden = true; return; }
   erroEl.textContent = t('msg_cpf_invalido');
   erroEl.hidden = false;
 });
@@ -1309,7 +1332,7 @@ async function finalizarCheckout() {
   const nome = document.getElementById('inNome').value.trim();
   const email = document.getElementById('inEmail').value.trim();
   const telefone = document.getElementById('inTelefone').value.trim();
-  const cpf = document.getElementById('inCpf').value.replace(/\D/g, '');
+  const documentoBruto = document.getElementById('inCpf').value.trim();
   const cnpj = document.getElementById('inCnpj').value.replace(/\D/g, '');
   const cupom = document.getElementById('inCupom').value.trim();
   const numero = document.getElementById('inNumero').value.trim();
@@ -1323,7 +1346,7 @@ async function finalizarCheckout() {
   }
   if (!nome) { mostrarErroCheckout(t('msg_preencha_dados'), 'inNome'); return; }
   if (!email) { mostrarErroCheckout(t('msg_preencha_dados'), 'inEmail'); return; }
-  if (!cpf) { mostrarErroCheckout(t('msg_preencha_dados'), 'inCpf'); return; }
+  if (!documentoBruto) { mostrarErroCheckout(t('msg_preencha_dados'), 'inCpf'); return; }
   if (!retirada && !numero) { mostrarErroCheckout(t('msg_preencha_dados'), 'inNumero'); return; }
   // O type="email" do navegador aceita endereço sem ponto no domínio (ex.:
   // "nome@hotmailcom") — já vazou pedido aprovado com e-mail assim, cujo
@@ -1333,7 +1356,7 @@ async function finalizarCheckout() {
     mostrarErroCheckout(t('msg_email_invalido'), 'inEmail');
     return;
   }
-  if (!cpfValido(cpf)) {
+  if (!documentoValido(documentoBruto)) {
     mostrarErroCheckout(t('msg_cpf_invalido'), 'inCpf');
     return;
   }
@@ -1368,7 +1391,7 @@ async function finalizarCheckout() {
       body: JSON.stringify({
         items: Cart.toLineItems(),
         frete: Cart.frete.valor,
-        cliente: { nome, email, telefone, cpf, cnpj },
+        cliente: { nome, email, telefone, cpf: documentoParaApi(documentoBruto), cnpj },
         entrega: { ...Cart.entrega, numero, complemento, retirada },
         cupom,
         fbp,
