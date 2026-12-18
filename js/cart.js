@@ -121,6 +121,28 @@ const Cart = {
     return Object.values(this.items).reduce((a, b) => a + b, 0);
   },
 
+  // Remove do carrinho salvo qualquer item cujo produto saiu do catálogo --
+  // sem isso, o ícone do carrinho ficava preso num número que nunca
+  // aparecia como linha nenhuma ao abrir o carrinho (nem a mensagem de
+  // "carrinho vazio", já que totalItems() continuava contando o item
+  // fantasma), e se fosse o único item, "Finalizar compra" ainda tentava e
+  // o backend recusava com "Carrinho vazio ou inválido" sem pista nenhuma.
+  // Só deve ser chamada depois que o catálogo REAL do backend chegou (ver
+  // carregarCatalogo em main.js) -- rodar isso contra o catálogo estático
+  // de emergência (js/products.js, que fica desatualizado de propósito)
+  // arriscaria apagar item ainda válido só porque esse arquivo de reserva
+  // não foi atualizado.
+  removerItensForaDeLinha() {
+    const idsValidos = new Set(PRODUCTS.map((p) => p.id));
+    const tinhaFantasma = Object.keys(this.items).some((id) => !idsValidos.has(id));
+    if (!tinhaFantasma) return;
+    Object.keys(this.items).forEach((id) => {
+      if (!idsValidos.has(id)) delete this.items[id];
+    });
+    this.frete = null;
+    this.save();
+  },
+
   totalValue() {
     return Object.entries(this.items).reduce((sum, [id, qty]) => {
       const p = PRODUCTS.find(p => p.id === id);

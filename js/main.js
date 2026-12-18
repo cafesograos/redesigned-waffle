@@ -1431,15 +1431,22 @@ async function finalizarCheckout() {
 // Busca o catálogo real no backend (fonte da verdade); se falhar, segue com
 // o catálogo local de js/products.js pra loja não ficar fora do ar.
 async function carregarCatalogo() {
+  let catalogoReal = false;
   try {
     const res = await fetch(`${API_BASE}/api/produtos`);
     if (!res.ok) throw new Error('Falha ao buscar catálogo');
     const data = await res.json();
     if (Array.isArray(data.categories) && data.categories.length) CATEGORIES = data.categories;
-    if (Array.isArray(data.products) && data.products.length) PRODUCTS = data.products;
+    if (Array.isArray(data.products) && data.products.length) {
+      PRODUCTS = data.products;
+      catalogoReal = true;
+    }
   } catch (err) {
     console.error('Não foi possível carregar o catálogo do servidor, usando catálogo local.', err);
   }
+  // Só limpa item fantasma do carrinho (produto fora de linha) com o
+  // catálogo de verdade em mãos -- ver removerItensForaDeLinha em cart.js.
+  if (catalogoReal) Cart.removerItensForaDeLinha();
   // Categoria vinda de outra página (ex.: index.html?categoria=drip#produtos,
   // gerado por renderCategoryStrip) -- só aplica se for uma categoria real.
   const categoriaUrl = new URLSearchParams(location.search).get('categoria');
