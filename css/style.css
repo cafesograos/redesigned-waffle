@@ -1067,6 +1067,19 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
   .hero { padding: 56px 0; min-height: 320px; background-image: linear-gradient(rgba(33,23,20,.85), rgba(33,23,20,.85)), url('../assets/plantacao-real-hero-mobile.jpg'); }
   .hero-text { text-align: center; margin: 0 auto; }
   .hero-sub { margin-left: auto; margin-right: auto; }
+  /* Mesmo card "mais vendido" do desktop (ver .hero-produto acima), só que
+     empilhado em vez de lado a lado -- o display:none de 801-1220px (ver
+     comentário ali) é por falta de espaço numa coluna larga só pela
+     metade; aqui embaixo, empilhado, sobra espaço de sobra. "order: -1"
+     bota o card ANTES do bloco de texto (eyebrow/título/botões/selos) só
+     visualmente -- pra ordem de leitura/leitor de tela continua igual, só
+     muda o que aparece primeiro na tela. Sem isso o hero no mobile (90%
+     do tráfego do site) não mostrava nenhuma foto de produto, só a
+     paisagem de fundo -- a primeira foto de produto de verdade só
+     aparecia depois de rolar até "Comece por aqui", bem lá embaixo. */
+  .hero-inner { flex-direction: column; gap: 20px; }
+  .hero-produto { display: block; order: -1; width: 190px; margin: 0 auto; padding: 16px 16px 14px; }
+  .hero-produto strong { font-size: 14px; }
   .header-inner { padding: 0 14px; }
   .header-actions { gap: 8px; }
   .lang-switch { gap: 0; }
