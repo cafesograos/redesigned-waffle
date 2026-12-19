@@ -1703,8 +1703,10 @@ carregarCatalogo();
     overlay.classList.remove('open');
   }
 
+  // Não tem mais fundo escurecendo a página (ver .popup-cadastro-overlay no
+  // CSS) pra fechar clicando fora -- o cartão é pequeno e flutua num canto,
+  // então só o X fecha.
   closeBtn.addEventListener('click', fechar);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) fechar(); });
 
   // Revela a condição de frete grátis da pessoa assim que ela termina de
   // digitar o CEP (8 dígitos) — antes mesmo de enviar o formulário. Mesmas

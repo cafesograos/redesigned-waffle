@@ -852,31 +852,43 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 .cart-item-brinde .cart-item-info span { color: var(--laranja-dark); font-weight: 700; }
 
 /* Popup de cadastro (nome + telefone) na entrada do site */
+/* Antes era uma modal de tela cheia com fundo escuro cobrindo a página
+   inteira, que travava a navegação assim que abria. Agora é um cartão
+   flutuante no canto, sem fundo escurecendo o resto da página: a pessoa
+   pode continuar rolando e clicando em qualquer outra coisa com ele aberto
+   -- só fecha de verdade quem quiser, no X. Fica acima do botão do
+   WhatsApp (ver .whatsapp-float) pra não sobrepor os dois. */
 .popup-cadastro-overlay {
-  position: fixed; inset: 0; z-index: 150; background: rgba(33,23,20,.7);
-  display: none; align-items: center; justify-content: center; padding: 16px;
+  position: fixed; right: 20px; bottom: 96px; z-index: 150;
+  width: 100%; max-width: 300px;
+  display: none; pointer-events: none;
 }
-.popup-cadastro-overlay.open { display: flex; }
+.popup-cadastro-overlay.open { display: block; }
 .popup-cadastro {
-  position: relative; background: #fff; border-radius: 16px; padding: 32px 24px 24px;
-  width: 100%; max-width: 380px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  position: relative; background: #fff; border-radius: 16px; padding: 22px 20px 16px;
+  width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.2);
+  pointer-events: auto; animation: popupCadastroEntrada .3s ease-out;
+}
+@keyframes popupCadastroEntrada {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .popup-cadastro-close {
-  position: absolute; top: 12px; right: 12px; background: none; border: none;
-  font-size: 20px; color: var(--text-soft); cursor: pointer; padding: 6px; line-height: 1;
+  position: absolute; top: 8px; right: 8px; background: none; border: none;
+  font-size: 18px; color: var(--text-soft); cursor: pointer; padding: 6px; line-height: 1;
 }
-.popup-cadastro-emoji { font-size: 36px; margin: 0 0 8px; }
-.popup-cadastro h3 { font-family: 'Tanker', sans-serif; font-weight: 400; font-size: 22px; margin: 0 0 8px; }
-.popup-cadastro p { font-size: 14px; color: var(--text-soft); margin: 0 0 18px; }
-.popup-cadastro form { display: flex; flex-direction: column; gap: 10px; }
+.popup-cadastro-emoji { font-size: 28px; margin: 0 0 6px; }
+.popup-cadastro h3 { font-family: 'Tanker', sans-serif; font-weight: 400; font-size: 17px; margin: 0 0 6px; }
+.popup-cadastro p { font-size: 13px; color: var(--text-soft); margin: 0 0 12px; }
+.popup-cadastro form { display: flex; flex-direction: column; gap: 8px; }
 .popup-cadastro input {
-  width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 8px;
-  font-size: 15px; font-family: inherit;
+  width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+  font-size: 14px; font-family: inherit;
 }
-.popup-cadastro-status { font-size: 13px; margin: 10px 0 0; color: var(--text-soft); }
+.popup-cadastro-status { font-size: 12px; margin: 8px 0 0; color: var(--text-soft); }
 .popup-cadastro-frete {
-  display: none; font-size: 13px; font-weight: 700; color: var(--laranja-dark);
-  background: rgba(214,107,62,.12); border-radius: 8px; padding: 10px 12px;
+  display: none; font-size: 12px; font-weight: 700; color: var(--laranja-dark);
+  background: rgba(214,107,62,.12); border-radius: 8px; padding: 8px 10px;
   text-align: left; line-height: 1.4;
 }
 .popup-cadastro-frete.show { display: block; }
@@ -1093,6 +1105,7 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
   .contato-imagem { min-height: 200px; }
   .whatsapp-float { width: 50px; height: 50px; right: 14px; bottom: 14px; }
   .whatsapp-float svg { width: 26px; height: 26px; }
+  .popup-cadastro-overlay { right: 10px; left: 10px; bottom: 80px; max-width: none; }
   .rastreio-form { flex-direction: column; }
   .pe-topo { grid-template-columns: 1fr; gap: 24px; }
   .pe-ficha { grid-template-columns: 1fr; }
