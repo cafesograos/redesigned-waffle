@@ -990,9 +990,17 @@ mainNav.addEventListener('click', (e) => {
   const item = e.target.closest('.category-item.has-dropdown');
   const temHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (item && !temHover && !item.classList.contains('open')) return;
+  // No desktop os links do cabeçalho moram dentro de #mainNav o tempo
+  // todo, não só quando o hambúrguer abre -- sem essa checagem, clicar
+  // num link (ou clicar com o carrinho aberto, já que ele não bloqueia o
+  // menu por baixo) destravava o scroll do body mesmo esse clique nunca
+  // tendo travado nada, roubando a trava que de verdade pertencia ao
+  // carrinho ainda aberto na tela (ver openCart/closeCart) e deixando a
+  // página por baixo rolar livremente.
+  const menuEstavaAberto = mainNav.classList.contains('open');
   mainNav.classList.remove('open');
   menuToggle.setAttribute('aria-expanded', 'false');
-  destravarScrollDoBody();
+  if (menuEstavaAberto) destravarScrollDoBody();
 });
 
 document.getElementById('cartToggle').addEventListener('click', openCart);
