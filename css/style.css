@@ -821,12 +821,18 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 /* Saída pro WhatsApp dentro do carrinho (passo 1) -- mesmo destino dos
    outros 52 links "Pedir no WhatsApp" do site (atendimento humano do João,
    não o número oficial da API), só com texto voltado a quem já estava no
-   meio do checkout. */
+   meio do checkout. Era um link verde sublinhado logo abaixo do botão
+   "Continuar" -- a mesma cor de .btn-secondary, então visualmente competia
+   com o "Continuar" como se fosse uma segunda opção igualmente válida, bem
+   na hora em que a pessoa deveria só seguir o checkout do site. Agora é
+   texto discreto (cor neutra, sem sublinhado) separado por uma linha fina,
+   lido como rodapé pra quem realmente prefere WhatsApp, não como atalho. */
 .cart-whatsapp-exit {
-  display: block; text-align: center; font-size: 13px; color: var(--verde);
-  text-decoration: underline; margin-top: 12px;
+  display: block; text-align: center; font-size: 12px; color: var(--text-soft);
+  text-decoration: none; margin-top: 20px; padding-top: 14px;
+  border-top: 1px solid #f2f2f2;
 }
-.cart-whatsapp-exit:hover { color: var(--verde-dark); }
+.cart-whatsapp-exit:hover { color: var(--verde); text-decoration: underline; }
 
 .checkout-voltar {
   background: none; border: none; padding: 0; margin-bottom: 10px;
