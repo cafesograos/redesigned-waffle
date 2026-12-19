@@ -918,19 +918,32 @@ const Lightbox = (() => {
 
 // Trava o scroll do body por trás de painéis sobrepostos (carrinho, menu
 // mobile) — sem isso, no mobile o gesto de rolar dentro do painel rola a
-// página por baixo e o navegador pode confundir toques com scroll.
+// página por baixo e o navegador pode confundir toques com scroll. Conta
+// quantos painéis travaram (não um true/false solto) porque o ícone do
+// carrinho continua clicável por baixo do menu mobile aberto: abrir os dois
+// ao mesmo tempo chamava isso duas vezes, e na segunda vez window.scrollY já
+// lia 0 (o body já estava position:fixed), sobrescrevendo a posição salva
+// da primeira travada; fechar só um dos dois já destravava o body de volta
+// e jogava a página pro topo antes da pessoa fechar o outro.
 let scrollYAntesDoTravamento = 0;
+let travamentosDeScrollAtivos = 0;
 function travarScrollDoBody() {
-  scrollYAntesDoTravamento = window.scrollY;
-  document.body.style.position = 'fixed';
-  document.body.style.top = `-${scrollYAntesDoTravamento}px`;
-  document.body.style.width = '100%';
+  if (travamentosDeScrollAtivos === 0) {
+    scrollYAntesDoTravamento = window.scrollY;
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollYAntesDoTravamento}px`;
+    document.body.style.width = '100%';
+  }
+  travamentosDeScrollAtivos++;
 }
 function destravarScrollDoBody() {
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.width = '';
-  window.scrollTo(0, scrollYAntesDoTravamento);
+  travamentosDeScrollAtivos = Math.max(0, travamentosDeScrollAtivos - 1);
+  if (travamentosDeScrollAtivos === 0) {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, scrollYAntesDoTravamento);
+  }
 }
 
 function openCart() {
