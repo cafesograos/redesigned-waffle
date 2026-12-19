@@ -1342,6 +1342,38 @@ document.getElementById('inCpf').addEventListener('blur', (e) => {
   erroEl.hidden = false;
 });
 
+// Prévia do cupom de influenciador ao sair do campo (mesmo padrão do CPF
+// acima) -- GET /api/cupom/:codigo só confere se existe e está ativo, sem
+// reservar nada (quem reserva de verdade é finalizarCheckout). Sem isso, um
+// cupom certo só mostrava o desconto depois do redirect pro pagamento, e
+// parecia que tinha sido ignorado. Não repete a checagem de "já usado nesse
+// CPF" (só em finalizarCheckout) -- aqui o CPF pode nem ter sido digitado
+// ainda, e essa checagem reflete reserva real de pedido.
+document.getElementById('inCupom').addEventListener('input', () => {
+  document.getElementById('cupomStatus').hidden = true;
+});
+document.getElementById('inCupom').addEventListener('blur', async (e) => {
+  const statusEl = document.getElementById('cupomStatus');
+  const valor = e.target.value.trim();
+  if (!valor) { statusEl.hidden = true; return; }
+  try {
+    const res = await fetch(`${API_BASE}/api/cupom/${encodeURIComponent(valor)}`);
+    const data = await res.json();
+    if (data.valido) {
+      statusEl.className = 'cart-campo-sucesso';
+      statusEl.textContent = t('msg_cupom_aplicado', { percent: data.descontoPercent });
+    } else {
+      statusEl.className = 'cart-campo-erro';
+      statusEl.textContent = t('msg_cupom_invalido');
+    }
+    statusEl.hidden = false;
+  } catch (err) {
+    // Falha de rede na prévia não deve travar nada -- o erro de verdade,
+    // se houver, ainda é pego em finalizarCheckout().
+    statusEl.hidden = true;
+  }
+});
+
 let checkoutEmAndamento = false;
 document.getElementById('checkoutBtn').addEventListener('click', async () => {
   // Clique duplo rodava a validação duas vezes antes do botão desabilitar
@@ -1692,8 +1724,6 @@ carregarCatalogo();
   const closeBtn = document.getElementById('popupCadastroClose');
   const form = document.getElementById('formPopupCadastro');
   const statusEl = document.getElementById('popupCadastroStatus');
-  const cepInput = document.getElementById('popupCep');
-  const freteEl = document.getElementById('popupCadastroFrete');
   if (!overlay || !form) return;
 
   const CADASTRADO_KEY = 'cafesograos-cadastro-popup';
@@ -1708,34 +1738,10 @@ carregarCatalogo();
   // então só o X fecha.
   closeBtn.addEventListener('click', fechar);
 
-  // Revela a condição de frete grátis da pessoa assim que ela termina de
-  // digitar o CEP (8 dígitos) — antes mesmo de enviar o formulário. Mesmas
-  // 3 faixas do servidor (ver freteGratisParaCep em server.js), só pra
-  // decidir qual mensagem mostrar aqui; o frete de verdade é sempre
-  // calculado no carrinho, nunca a partir disso.
-  if (cepInput && freteEl) {
-    cepInput.addEventListener('input', () => {
-      const digits = cepInput.value.replace(/\D/g, '');
-      if (digits.length < 8) {
-        freteEl.classList.remove('show');
-        return;
-      }
-      const prefixo = Number(digits.slice(0, 5));
-      let chave, valor;
-      if (prefixo >= 14800 && prefixo <= 14814) { chave = 'popup_frete_araraquara'; valor = freteGratisMinimo('araraquara-regiao'); }
-      else if (prefixo >= 1000 && prefixo <= 19999) { chave = 'popup_frete_sp'; valor = freteGratisMinimo('SP'); }
-      else { chave = 'popup_frete_brasil'; valor = freteGratisMinimo('BR'); }
-      if (valor == null) { freteEl.classList.remove('show'); return; } // config ainda não carregou
-      freteEl.textContent = t(chave, { valor });
-      freteEl.classList.add('show');
-    });
-  }
-
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nome = document.getElementById('popupNome').value.trim();
     const telefone = document.getElementById('popupTelefone').value.trim();
-    const cep = cepInput ? cepInput.value.trim() : '';
 
     if (!nome || telefone.replace(/\D/g, '').length < 10) {
       statusEl.textContent = t('popup_cadastro_msg_preencha');
@@ -1750,7 +1756,7 @@ carregarCatalogo();
       const res = await fetch(`${API_BASE}/api/cadastro-popup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, telefone, cep })
+        body: JSON.stringify({ nome, telefone })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Falha ao cadastrar');
