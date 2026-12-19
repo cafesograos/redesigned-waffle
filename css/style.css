@@ -730,7 +730,18 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 .cart-overlay.open { opacity: 1; pointer-events: auto; }
 .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #eee; }
 .cart-header button { background: none; border: none; font-size: 18px; cursor: pointer; }
-.cart-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+/* Sombra suave no topo/rodapé pra dar a entender que essa área rola por
+   dentro, separada do resto da página -- sem isso, quem calculasse o frete
+   via celular não tinha nenhum sinal visual de que Nome/Telefone/Continuar
+   continuavam logo abaixo, escondidos pelo recorte do scroll; o
+   scrollIntoView em calcularFreteCep (main.js) já leva até lá, isso aqui é
+   só o reforço visual pra quando a pessoa rolar o carrinho por conta própria
+   (ex.: ao adicionar mais itens). */
+.cart-body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10px, black calc(100% - 10px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 10px, black calc(100% - 10px), transparent);
+}
 .cart-items { padding: 20px; }
 .cart-empty { color: #999; text-align: center; margin-top: 40px; }
 .cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f2f2f2; }

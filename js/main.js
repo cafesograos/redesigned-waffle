@@ -1083,6 +1083,15 @@ async function calcularFreteCep() {
     document.getElementById('inEndereco').value = endereco.logradouro || '';
     document.getElementById('inBairroCidade').value = `${endereco.bairro}, ${endereco.localidade}/${endereco.uf}`;
     document.getElementById('enderecoFields').hidden = false;
+    // #cartBody tem scroll próprio (ver .cart-body no CSS), separado do
+    // scroll da página -- sem isso, Nome/Telefone/Continuar (que acabaram de
+    // aparecer) ficavam escondidos abaixo da área visível, sem nenhuma pista
+    // de que dava pra rolar mais pra achar eles, e a pessoa travava achando
+    // que o formulário tinha acabado no frete. Levar o "Seus dados" pro topo
+    // da área visível, não pro centro, é o que garante que os campos E o
+    // botão Continuar caibam juntos nos ~430px de altura útil do mobile.
+    const secaoSeusDados = document.querySelector('#enderecoFields .cart-secao-divisor');
+    if (secaoSeusDados) secaoSeusDados.scrollIntoView({ behavior: 'smooth', block: 'start' });
     // Só a primeira vez por visita -- recalcular o mesmo CEP de novo (ou
     // trocar de página com o carrinho aberto) não deveria contar de novo.
     if (!sessionStorage.getItem('funil_cep_calculado_enviado')) {
