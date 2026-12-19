@@ -558,6 +558,10 @@ function priceHtml(p) {
 // 250g, que soma uns 30g de embalagem) mostrar esse número pro cliente batia
 // errado com o próprio nome do produto (ex. "250g" no nome, "280 g" no peso).
 function pesoHtml(p) {
+  // Acessório (copo, caixa vazia) não é vendido por peso -- o pesoGramas
+  // dele é só o peso de envio, mostrar isso pro cliente só confundia (ex.:
+  // "30 g" num copo). Mostra peso só pra produto de café/kit de verdade.
+  if ((p.categorias || []).includes('acessorios')) return '';
   const gramas = p.pesoExibicaoGramas ?? p.pesoGramas;
   return gramas >= 1000
     ? `${(gramas / 1000).toFixed(1).replace('.0', '').replace('.', ',')} kg`
