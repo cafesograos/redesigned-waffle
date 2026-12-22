@@ -666,7 +666,7 @@ a { text-decoration: none; color: inherit; }
 .sobre { padding: 72px 0; background: #fff; }
 
 .sobre-historia { max-width: 720px; margin: 0 auto; }
-.sobre-historia h2 { margin-bottom: 28px; font-size: 30px; }
+.sobre-historia h2 { margin-bottom: 28px; font-size: 32px; }
 .sobre-historia > p { color: var(--text-soft); margin-bottom: 18px; line-height: 1.7; }
 .sobre-historia-imagem {
   border-radius: var(--radius); overflow: hidden; height: 480px;
