@@ -1371,6 +1371,11 @@ document.getElementById('inCupom').addEventListener('blur', async (e) => {
       statusEl.textContent = t('msg_cupom_invalido');
     }
     statusEl.hidden = false;
+    // Mesmo motivo do scrollIntoView em calcularFreteCep acima -- #cartBody
+    // tem scroll próprio, e com CNPJ/cupom/vários campos abertos ao mesmo
+    // tempo essa mensagem nascia bem na borda da área visível (às vezes só
+    // alguns pixels abaixo), sem nenhum sinal de que dava pra rolar pra vê-la.
+    statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (err) {
     // Falha de rede na prévia não deve travar nada -- o erro de verdade,
     // se houver, ainda é pego em finalizarCheckout().
