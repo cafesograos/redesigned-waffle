@@ -49,6 +49,9 @@ a { text-decoration: none; color: inherit; }
 .btn-outline:hover { background: var(--expresso); color: #fff; }
 .btn-block { width: 100%; text-align: center; }
 
+/* Aviso de Natal (mostrarAvisoNatal em js/i18n.js, some sozinho em 26/12) */
+.aviso-natal { background: #FDF0DD; color: #6B4310; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.4; padding: 10px 16px; }
+
 /* Announcement bar */
 .announce-bar {
   background: var(--expresso); color: #fff; text-align: center;

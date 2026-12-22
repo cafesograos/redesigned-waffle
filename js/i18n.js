@@ -10,6 +10,7 @@ const TRANSLATIONS = {
     produto_ver_ficha: 'Ver ficha completa →',
     nav_qual_cafe: 'Qual café escolher', nav_nossa_origem: 'Nossa origem', nav_araraquara: 'Araraquara',
     nav_perguntas: 'Perguntas', nav_sobre_cafe: 'Sobre o café',
+    aviso_natal: 'Pedidos feitos agora provavelmente chegam depois do Natal. Despachamos em até 1 dia útil.',
     announce_bar: 'Primeira compra: Drip Coffee de brinde & 5% de cashback · Frete grátis a partir de R${valor}, conforme a sua região',
     black_beneficios: 'Acima de R${minimoCopo}: copo de brinde. Acima de R${minimoFrete}: frete grátis. Acima de R${minimoAmbos}: copo + frete grátis juntos!',
     black_banner_titulo_antes: 'A Black Friday está chegando', black_banner_texto_antes: 'A partir de sexta: {beneficios}',
@@ -432,6 +433,7 @@ const TRANSLATIONS = {
     nav_perguntas: 'FAQ', nav_sobre_cafe: 'About coffee',
     nav_rastrear: 'Track order', nav_whatsapp: 'Order on WhatsApp', cart_label: 'CART',
     produto_ver_ficha: 'See full details →',
+    aviso_natal: 'Orders placed now will probably arrive after Christmas. We ship within 1 business day.',
     announce_bar: 'First purchase: free Drip Coffee & 5% cashback · Free shipping from R${valor}, depending on your region',
     black_beneficios: 'Above R${minimoCopo}: free cup. Above R${minimoFrete}: free shipping. Above R${minimoAmbos}: cup + free shipping together!',
     black_banner_titulo_antes: 'Black Friday is coming', black_banner_texto_antes: 'Starting Friday: {beneficios}',
@@ -848,6 +850,7 @@ const TRANSLATIONS = {
     nav_perguntas: 'Preguntas', nav_sobre_cafe: 'Sobre el café',
     nav_rastrear: 'Rastrear pedido', nav_whatsapp: 'Pedir por WhatsApp', cart_label: 'CARRITO',
     produto_ver_ficha: 'Ver ficha completa →',
+    aviso_natal: 'Los pedidos hechos ahora probablemente llegarán después de Navidad. Despachamos en hasta 1 día hábil.',
     announce_bar: 'Primera compra: Drip Coffee de regalo & 5% de cashback · Envío gratis desde R${valor}, según tu región',
     black_beneficios: 'Por encima de R${minimoCopo}: vaso de regalo. Por encima de R${minimoFrete}: envío gratis. Por encima de R${minimoAmbos}: ¡vaso + envío gratis juntos!',
     black_banner_titulo_antes: 'El Black Friday ya se acerca', black_banner_texto_antes: 'A partir del viernes: {beneficios}',
@@ -1264,6 +1267,7 @@ const TRANSLATIONS = {
     nav_perguntas: 'Questions', nav_sobre_cafe: 'À propos du café',
     nav_rastrear: 'Suivre ma commande', nav_whatsapp: 'Commander sur WhatsApp', cart_label: 'PANIER',
     produto_ver_ficha: 'Voir la fiche complète →',
+    aviso_natal: 'Les commandes passées maintenant arriveront probablement après Noël. Nous expédions sous 1 jour ouvré.',
     announce_bar: 'Premier achat : Drip Coffee offert & 5% de cashback · Livraison gratuite dès R${valor}, selon votre région',
     black_beneficios: 'Au-dessus de R${minimoCopo} : tasse offerte. Au-dessus de R${minimoFrete} : livraison gratuite. Au-dessus de R${minimoAmbos} : tasse + livraison gratuite ensemble !',
     black_banner_titulo_antes: 'Le Black Friday arrive', black_banner_texto_antes: 'Dès vendredi : {beneficios}',
@@ -1680,6 +1684,7 @@ const TRANSLATIONS = {
     nav_perguntas: '常见问题', nav_sobre_cafe: '咖啡知识',
     nav_rastrear: '查询订单', nav_whatsapp: '通过WhatsApp下单', cart_label: '购物车',
     produto_ver_ficha: '查看完整详情 →',
+    aviso_natal: '现在下单，很可能在圣诞节之后送达。我们会在1个工作日内发货。',
     announce_bar: '首次购买：赠送Drip Coffee & 返现5% · 包邮最低R${valor}起，视地区而定',
     black_beneficios: '满R${minimoCopo}：赠送杯子。满R${minimoFrete}：免运费。满R${minimoAmbos}：杯子+免运费一起享！',
     black_banner_titulo_antes: '黑色星期五即将到来', black_banner_texto_antes: '周五起：{beneficios}',
@@ -2180,6 +2185,21 @@ document.addEventListener('click', (e) => {
   if (btn) setLanguage(btn.dataset.lang);
 });
 
+// Aviso de Natal (22/12/2026): entrega provavelmente chega depois do Natal.
+// Aparece logo abaixo do cabeçalho nas páginas com carrinho e some sozinho
+// quando o dia 25 acaba no horário de Brasília.
+const FIM_AVISO_NATAL = new Date('2026-12-26T00:00:00-03:00');
+function mostrarAvisoNatal(agora = new Date()) {
+  const cabecalho = document.querySelector('.site-header');
+  if (agora >= FIM_AVISO_NATAL || !cabecalho || !document.getElementById('cartToggle')) return;
+  const faixa = document.createElement('div');
+  faixa.className = 'aviso-natal';
+  faixa.setAttribute('data-i18n', 'aviso_natal');
+  faixa.textContent = t('aviso_natal');
+  cabecalho.after(faixa);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  mostrarAvisoNatal();
   aplicarTraducoes(idiomaAtual());
 });
