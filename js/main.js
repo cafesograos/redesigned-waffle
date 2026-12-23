@@ -183,7 +183,7 @@ function atualizarAnnounceBar() {
   // frete grátis normal. Só em português, mesmo critério da Black acima.
   // "menor" continua vindo da config de verdade -- só o resto da frase muda.
   if (natalAtiva()) {
-    bar.textContent = `🎁 Despachamos em até 1 dia útil · Frete grátis a partir de R$${menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',')}`;
+    bar.textContent = `🎁 Despachamos em até 1 dia útil · Frete grátis a partir de R$${menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',')}, conforme a sua região`;
     return;
   }
   bar.textContent = t('announce_bar', { valor: menor % 1 === 0 ? menor.toFixed(0) : menor.toFixed(2).replace('.', ',') });
