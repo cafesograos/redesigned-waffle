@@ -177,25 +177,32 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
         <h1 data-i18n="pd_nome">Drip Coffee</h1>
         <p class="pe-frase" data-i18n="pd_frase_momento">Pra levar na mochila, no trabalho ou na viagem</p>
 
-        <!-- Vendas reais (consulta no banco) confirmam Unidade avulsa como
-             best-seller de fato (11 unidades) contra 4 da Caixa com 10 — por
-             isso ela é a opção padrão e carrega o selo "Mais vendido". -->
+        <!-- Caixa com 8 agora é o padrão (decisão do dono, 23/12/2026):
+             a Unidade avulsa (R$4,50) tinha frete de R$10 a R$13 por cima
+             (pedido saía por R$15-18) e 0 venda vista no Analytics, mesmo
+             sendo o item mais posto no carrinho. O comentário antigo aqui
+             dizia que a Unidade era best-seller "de fato" (11 a 4, consulta
+             no banco de 30/10/2026) — não deu pra confirmar esse número hoje
+             (pedidos do site não têm venda paga de Drip ainda, só brinde; o
+             sistema interno de vendas não separa Unidade de Caixa), então
+             ficou com o argumento econômico. Unidade continua disponível
+             como segunda opção e via link direto (?sku=drip-coffee-unidade). -->
         <div class="pe-seletor" id="pdSeletor">
           <p class="pe-seletor-title" data-i18n="pe_seletor_title">Como você prefere?</p>
           <div class="pe-seletor-opcoes">
-            <button type="button" class="pe-opcao ativo" data-sku="drip-coffee-unidade" data-i18n="pd_opt_unidade">Unidade avulsa</button>
-            <button type="button" class="pe-opcao" data-sku="drip-coffee-caixa-10" data-i18n="pd_opt_caixa">Caixa com 8</button>
+            <button type="button" class="pe-opcao" data-sku="drip-coffee-unidade" data-i18n="pd_opt_unidade">Unidade avulsa</button>
+            <button type="button" class="pe-opcao ativo" data-sku="drip-coffee-caixa-10" data-i18n="pd_opt_caixa">Caixa com 8</button>
           </div>
         </div>
-        <span class="pe-selo" id="pdSeloMaisVendido" data-i18n="selo_mais_vendido" style="display:inline-block; margin-top: 8px;">Mais vendido</span>
+        <span class="pe-selo" id="pdSeloMaisVendido" data-i18n="selo_mais_vendido" style="display:none; margin-top: 8px;">Mais vendido</span>
 
         <div class="pe-preco-linha" style="margin-top: 14px;">
-          <span class="pe-preco-original" id="pdPrecoOriginal">R$ 8,00</span>
-          <span class="pe-desconto" id="pdDesconto">-44%</span>
-          <span class="pe-preco" id="pdPreco">R$ 4,50</span>
+          <span class="pe-preco-original" id="pdPrecoOriginal">R$ 90,00</span>
+          <span class="pe-desconto" id="pdDesconto">-33%</span>
+          <span class="pe-preco" id="pdPreco">R$ 59,99</span>
         </div>
 
-        <button type="button" class="btn btn-primary pe-btn-comprar" id="peBtnComprar" data-add="drip-coffee-unidade" data-i18n="pe_btn_comprar">Quero esse café</button>
+        <button type="button" class="btn btn-primary pe-btn-comprar" id="peBtnComprar" data-add="drip-coffee-caixa-10" data-i18n="pe_btn_comprar">Quero esse café</button>
       </div>
     </div>
 
@@ -525,10 +532,10 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   });
 
   // Abre já na opção que a pessoa clicou na vitrine (?sku=... no link "Ver
-  // ficha completa") -- sem isso, quem clicava na Caixa com 10 caía sempre
-  // na Unidade, que é o padrão.
+  // ficha completa") -- sem isso, quem clicava na Unidade caía sempre
+  // na Caixa com 8, que é o padrão (decisão do dono, 23/12/2026).
   const skuUrl = new URLSearchParams(location.search).get('sku');
-  const skuInicial = skuUrl && SKUS_VALIDOS.includes(skuUrl) ? skuUrl : 'drip-coffee-unidade';
+  const skuInicial = skuUrl && SKUS_VALIDOS.includes(skuUrl) ? skuUrl : 'drip-coffee-caixa-10';
   document.querySelectorAll('#pdSeletor .pe-opcao').forEach((o) => {
     o.classList.toggle('ativo', o.dataset.sku === skuInicial);
   });
