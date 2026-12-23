@@ -599,11 +599,16 @@ a { text-decoration: none; color: inherit; }
   .produtos-grid { grid-template-columns: 1fr; }
 }
 .produtos-grid.modo-carrossel {
-  display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+  display: flex; align-items: stretch; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
   padding: 40px 4px 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
 .produtos-grid.modo-carrossel::-webkit-scrollbar { display: none; }
-.produtos-grid.modo-carrossel .produto-card { flex: 0 0 230px; scroll-snap-align: start; }
+/* .produto-card tem height:100% pensado pro grid (onde a própria linha do
+   grid estica os cards) -- dentro do flex do carrossel isso trava cada card
+   na altura do próprio conteúdo em vez de esticar junto com os vizinhos
+   (card com descrição maior ficava visivelmente mais alto que os outros).
+   height:auto devolve o esticamento padrão do flex (align-items: stretch). */
+.produtos-grid.modo-carrossel .produto-card { flex: 0 0 230px; height: auto; scroll-snap-align: start; }
 @media (max-width: 640px) {
   .produtos-grid.modo-carrossel .produto-card { flex-basis: 72vw; }
 }
