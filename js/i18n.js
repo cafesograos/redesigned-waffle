@@ -233,6 +233,7 @@ const TRANSLATIONS = {
     sca_tooltip: 'Avaliado pela Coopercitrus: 84 pontos na escala SCA (Specialty Coffee Association), o padrão internacional de café especial.',
     intensidade_label: 'Intensidade', intensidade_tooltip: 'Quão forte e encorpado é o café, numa escala de 1 a 10 — não é sobre qualidade, é sobre perfil de sabor.',
     busca_placeholder: 'Buscar um café...', busca_sem_resultado: 'Nenhum café encontrado com esse nome. Tente outra palavra.',
+    carrossel_anterior: 'Produto anterior', carrossel_proximo: 'Próximo produto',
 
     objecoes_title: 'Por que confiar no Só Grãos',
     objecao1_title: 'Rastreabilidade real', objecao1_desc: 'Direto de produtores parceiros do Sul de Minas, sem intermediário, até a sua xícara.',
@@ -650,6 +651,7 @@ const TRANSLATIONS = {
     sca_tooltip: 'Rated by Coopercitrus: 84 points on the SCA scale (Specialty Coffee Association), the international standard for specialty coffee.',
     intensidade_label: 'Intensity', intensidade_tooltip: 'How strong and full-bodied the coffee is, on a 1-10 scale — not about quality, just flavor profile.',
     busca_placeholder: 'Search for a coffee...', busca_sem_resultado: 'No coffee found with that name. Try another word.',
+    carrossel_anterior: 'Previous product', carrossel_proximo: 'Next product',
 
     objecoes_title: 'Why trust Só Grãos',
     objecao1_title: 'Real traceability', objecao1_desc: 'Straight from partner producers in Sul de Minas, no middleman, to your cup.',
@@ -1067,6 +1069,7 @@ const TRANSLATIONS = {
     sca_tooltip: 'Evaluado por Coopercitrus: 84 puntos en la escala SCA (Specialty Coffee Association), el estándar internacional de café especial.',
     intensidade_label: 'Intensidad', intensidade_tooltip: 'Qué tan fuerte y con cuerpo es el café, en una escala de 1 a 10 — no es sobre calidad, es sobre perfil de sabor.',
     busca_placeholder: 'Buscar un café...', busca_sem_resultado: 'No se encontró ningún café con ese nombre. Intenta otra palabra.',
+    carrossel_anterior: 'Producto anterior', carrossel_proximo: 'Siguiente producto',
 
     objecoes_title: 'Por qué confiar en Só Grãos',
     objecao1_title: 'Trazabilidad real', objecao1_desc: 'Directo de productores asociados del Sur de Minas, sin intermediarios, hasta tu taza.',
@@ -1484,6 +1487,7 @@ const TRANSLATIONS = {
     sca_tooltip: 'Évalué par la Coopercitrus : 84 points sur l’échelle SCA (Specialty Coffee Association), la norme internationale du café spécial.',
     intensidade_label: 'Intensité', intensidade_tooltip: 'À quel point le café est fort et corsé, sur une échelle de 1 à 10 — ce n’est pas une question de qualité, juste de profil de goût.',
     busca_placeholder: 'Rechercher un café...', busca_sem_resultado: 'Aucun café trouvé avec ce nom. Essayez un autre mot.',
+    carrossel_anterior: 'Produit précédent', carrossel_proximo: 'Produit suivant',
 
     objecoes_title: 'Pourquoi faire confiance à Só Grãos',
     objecao1_title: 'Traçabilité réelle', objecao1_desc: 'Directement des producteurs partenaires du Sul de Minas, sans intermédiaire, jusqu’à votre tasse.',
@@ -1901,6 +1905,7 @@ const TRANSLATIONS = {
     sca_tooltip: '由Coopercitrus合作社评定：SCA（精品咖啡协会）国际评分体系84分，是精品咖啡的国际标准。',
     intensidade_label: '浓度', intensidade_tooltip: '咖啡的浓烈和醇厚程度，1到10分——不是品质高低，只是风味特点。',
     busca_placeholder: '搜索咖啡...', busca_sem_resultado: '没有找到该名称的咖啡。试试别的词。',
+    carrossel_anterior: '上一个产品', carrossel_proximo: '下一个产品',
 
     objecoes_title: '为什么选择 Só Grãos',
     objecao1_title: '真实可追溯', objecao1_desc: '直接来自米纳斯吉拉斯州南部的合作生产者，无中间商，直达您的杯中。',

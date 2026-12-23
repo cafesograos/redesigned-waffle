@@ -211,6 +211,8 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     <div class="filter-pills" id="filterPills"></div>
     <div class="produtos-carrossel">
       <p class="produtos-busca-vazia" id="produtosBuscaVazia" hidden data-i18n="busca_sem_resultado">Nenhum café encontrado com esse nome. Tente outra palavra.</p>
+      <button type="button" class="carrossel-seta carrossel-seta-prev" id="carrosselPrev" data-i18n-aria-label="carrossel_anterior" aria-label="Produto anterior" hidden>‹</button>
+      <button type="button" class="carrossel-seta carrossel-seta-next" id="carrosselNext" data-i18n-aria-label="carrossel_proximo" aria-label="Próximo produto" hidden>›</button>
       <!-- Produtos escritos direto no HTML (não só montados por JS), pra
            aparecer pra robô de busca e visitante com JavaScript desativado.
            Dados batem com GET /api/produtos (fonte única de preço/peso) --

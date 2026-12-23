@@ -582,7 +582,11 @@ a { text-decoration: none; color: inherit; }
 
 /* Vitrine: grade estática, 3 produtos por fileira (2 em telas médias, 1 no
    celular) -- era um carrossel 3D (coverflow) antes, trocado por pedido
-   explícito do dono. */
+   explícito do dono (02/11/2026). Na aba "Todos" (ver .modo-carrossel
+   abaixo), virou de novo um carrossel em 23/12/2026, mas dessa vez achatado
+   (sem rotação/perspective) -- o dono pediu de novo depois de comparar com
+   grid, pra vitrine não crescer de altura conforme o catálogo cresce; nas
+   abas de categoria (poucos itens) continua grid normal. */
 .produtos-carrossel { position: relative; }
 .produtos-grid {
   display: grid; grid-template-columns: repeat(3, 1fr);
@@ -593,6 +597,32 @@ a { text-decoration: none; color: inherit; }
 }
 @media (max-width: 640px) {
   .produtos-grid { grid-template-columns: 1fr; }
+}
+.produtos-grid.modo-carrossel {
+  display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 40px 4px 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.produtos-grid.modo-carrossel::-webkit-scrollbar { display: none; }
+.produtos-grid.modo-carrossel .produto-card { flex: 0 0 230px; scroll-snap-align: start; }
+@media (max-width: 640px) {
+  .produtos-grid.modo-carrossel .produto-card { flex-basis: 72vw; }
+}
+.carrossel-seta {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: #fff; color: var(--expresso); font-size: 22px; line-height: 1;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(33,23,20,.18);
+  display: flex; align-items: center; justify-content: center;
+}
+.carrossel-seta-prev { left: -4px; }
+.carrossel-seta-next { right: -4px; }
+.carrossel-seta:hover { background: var(--expresso); color: #fff; }
+/* Mesmo caso do .produto-card[hidden] acima -- display:flex do autor tem
+   prioridade maior que o display:none do atributo hidden nativo, então sem
+   isso a seta nunca sumia nas abas de categoria/busca. */
+.carrossel-seta[hidden] { display: none; }
+@media (max-width: 640px) {
+  .carrossel-seta { width: 34px; height: 34px; font-size: 18px; }
 }
 .produto-card {
   position: relative; display: flex; flex-direction: column; height: 100%;

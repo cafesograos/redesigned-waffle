@@ -65,6 +65,11 @@ function dadosMetaParaCheckout() {
 
 let activeFilter = "todos";
 let searchQuery = "";
+// Lembra se a vitrine estava em modo carrossel na última renderização --
+// sem isso, toda vez que renderProducts() roda de novo por outro motivo
+// (troca de idioma, atualização por minuto da Black Friday) o scroll do
+// carrossel voltaria pro início, mesmo sem o usuário ter trocado de aba.
+let modoCarrosselAnterior = null;
 // Tira acento pra comparar ("cafe" acha "café") -- erro de digitação comum
 // em busca em português, sem acento no teclado ou no celular.
 function normalizarBusca(s) {
@@ -775,7 +780,36 @@ function renderProducts() {
 
   const buscaVaziaEl = document.getElementById('produtosBuscaVazia');
   if (buscaVaziaEl) buscaVaziaEl.hidden = items.length > 0;
+
+  // Aba "Todos" vira carrossel horizontal (sem crescer a altura da página
+  // com o catálogo); ao pesquisar ou filtrar por categoria, continua grid
+  // normal -- categoria tem poucos itens e busca precisa mostrar tudo que
+  // bateu de forma clara, não rolando escondido.
+  const mostrarCarrossel = activeFilter === 'todos' && !buscaNormalizada;
+  grid.classList.toggle('modo-carrossel', mostrarCarrossel);
+  const setaPrev = document.getElementById('carrosselPrev');
+  const setaNext = document.getElementById('carrosselNext');
+  if (setaPrev) setaPrev.hidden = !mostrarCarrossel;
+  if (setaNext) setaNext.hidden = !mostrarCarrossel;
+  if (mostrarCarrossel && modoCarrosselAnterior !== mostrarCarrossel) grid.scrollLeft = 0;
+  modoCarrosselAnterior = mostrarCarrossel;
 }
+
+// Setas do carrossel da vitrine (aba "Todos") -- rola pela largura de um
+// card mais o espaçamento, lido do primeiro card visível em vez de um valor
+// fixo, pra acompanhar o tamanho que o card tem em cada breakpoint.
+(function configurarSetasCarrossel() {
+  const grid = document.getElementById('produtosGrid');
+  const setaPrev = document.getElementById('carrosselPrev');
+  const setaNext = document.getElementById('carrosselNext');
+  if (!grid || !setaPrev || !setaNext) return;
+  function passo() {
+    const card = grid.querySelector('.produto-card:not([hidden])');
+    return card ? card.getBoundingClientRect().width + 20 : 250;
+  }
+  setaPrev.addEventListener('click', () => grid.scrollBy({ left: -passo() * 2, behavior: 'smooth' }));
+  setaNext.addEventListener('click', () => grid.scrollBy({ left: passo() * 2, behavior: 'smooth' }));
+})();
 
 document.addEventListener('click', (e) => {
   // Fecha qualquer dropdown de categoria aberto que não seja o que acabou de
