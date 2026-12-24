@@ -124,11 +124,20 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   <div class="container politica-inner qce-politica-inner">
     <p class="eyebrow" data-i18n="qce_eyebrow">Qual café escolher</p>
     <h1 data-i18n="qce_title">Qual café é o seu?</h1>
-    <p data-i18n="qce_subtitle">Responda 3 perguntas rápidas e a gente te mostra qual linha combina mais com você.</p>
+    <p data-i18n="qce_subtitle">Responda até 3 perguntas rápidas e a gente te mostra qual café (ou kit) combina mais com você.</p>
 
     <div class="qce-layout">
     <div id="qceQuiz">
-      <div class="qce-question" data-q="1">
+      <div class="qce-question" data-q="0">
+        <h3 data-i18n="qce_q0_title">O que você está procurando?</h3>
+        <div class="qce-opcoes">
+          <button type="button" class="qce-opcao" data-caminho="dia-a-dia" data-i18n="qce_q0_opt1">Meu café de todo dia</button>
+          <button type="button" class="qce-opcao" data-caminho="presentear" data-i18n="qce_q0_opt2">Presentear alguém</button>
+          <button type="button" class="qce-opcao" data-caminho="escritorio" data-i18n="qce_q0_opt3">Abastecer o escritório</button>
+          <button type="button" class="qce-opcao" data-caminho="experimentar" data-i18n="qce_q0_opt4">Quero experimentar antes de decidir</button>
+        </div>
+      </div>
+      <div class="qce-question" data-q="1" hidden>
         <h3 data-i18n="qce_q1_title">Como você prepara o café em casa?</h3>
         <div class="qce-opcoes">
           <!-- Coado funciona igual bem com o Tradicional moído ou com o
@@ -147,7 +156,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           <button type="button" class="qce-opcao" data-especial="0" data-tradicional="2" data-i18n="qce_q1_opt5">Não preparo, quero prático</button>
         </div>
       </div>
-      <div class="qce-question" data-q="2">
+      <div class="qce-question" data-q="2" hidden>
         <h3 data-i18n="qce_q2_title">Você bebe puro ou com leite?</h3>
         <div class="qce-opcoes">
           <button type="button" class="qce-opcao" data-especial="2" data-tradicional="0" data-i18n="qce_q2_opt1">Puro</button>
@@ -155,12 +164,21 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           <button type="button" class="qce-opcao" data-especial="1" data-tradicional="1" data-i18n="qce_q2_opt3">Os dois</button>
         </div>
       </div>
-      <div class="qce-question" data-q="3">
-        <h3 data-i18n="qce_q3_title">É para você ou para presentear?</h3>
+      <div class="qce-question" data-q="presentear" hidden>
+        <h3 data-i18n="qce_qpresentear_title">Você sabe o gosto de quem vai receber?</h3>
         <div class="qce-opcoes">
-          <button type="button" class="qce-opcao" data-especial="0" data-tradicional="0" data-i18n="qce_q3_opt1">Para mim</button>
-          <button type="button" class="qce-opcao" data-especial="1" data-tradicional="0" data-i18n="qce_q3_opt2">Para presentear</button>
-          <button type="button" class="qce-opcao" data-especial="0" data-tradicional="1" data-i18n="qce_q3_opt3">Para o escritório</button>
+          <button type="button" class="qce-opcao" data-produto="combo-experiencia-so-graos" data-i18n="qce_qpresentear_opt1">Não sei, quero apresentar as duas linhas</button>
+          <button type="button" class="qce-opcao" data-produto="combo-classicos-so-graos" data-i18n="qce_qpresentear_opt2">Gosto simples, café do dia a dia</button>
+          <button type="button" class="qce-opcao" data-produto="combo-especiais-so-graos" data-i18n="qce_qpresentear_opt3">Aprecia café encorpado, gourmet</button>
+          <button type="button" class="qce-opcao" data-produto="combo-trio-so-graos" data-i18n="qce_qpresentear_opt4">Só bebe grão de verdade, nada de sachê</button>
+        </div>
+      </div>
+      <div class="qce-question" data-q="escritorio" hidden>
+        <h3 data-i18n="qce_qescritorio_title">Como vocês preparam café aí?</h3>
+        <div class="qce-opcoes">
+          <button type="button" class="qce-opcao" data-produto="cafe-tradicional-500-moido" data-i18n="qce_qescritorio_opt1">Uma cafeteira só, simples</button>
+          <button type="button" class="qce-opcao" data-produto="drip-coffee-caixa-10" data-i18n="qce_qescritorio_opt2">Cada um prepara o seu, individual</button>
+          <button type="button" class="qce-opcao" data-produto="combo-especiais-so-graos" data-i18n="qce_qescritorio_opt3">Queremos caprichar</button>
         </div>
       </div>
       <button type="button" class="btn btn-primary" id="qceVerResultado" disabled data-i18n="qce_btn_ver_resultado">Ver minha recomendação</button>
@@ -333,37 +351,131 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
 <script src="js/main.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 
-<!-- Lógica do quiz: soma pontos por pergunta (especial x tradicional) e
-     recomenda a linha com mais pontos — empate vai pro Tradicional, pela
-     mesma lógica do comparativo honesto (não empurra o Especial sem motivo). -->
+<!-- Lógica do quiz: primeiro escolhe o caminho (Q0 -- meu café de todo dia /
+     presentear / escritório / experimentar); só "meu café de todo dia" usa a
+     pontuação especial x tradicional de sempre (empate vai pro Tradicional).
+     Os outros caminhos levam a uma pergunta própria (ou direto ao resultado,
+     no caso de "experimentar"), sem pontuação -- é escolha direta de produto
+     (ver data-produto). Ampliado em 24/12/2026 pra cobrir Drip Coffee e os
+     combos, que antes não apareciam como resultado possível. -->
 <script>
 (function () {
-  const respostas = { 1: null, 2: null, 3: null };
-  const btnVer = document.getElementById('qceVerResultado');
   const quizEl = document.getElementById('qceQuiz');
   const resultadoEl = document.getElementById('qceResultado');
   const resultadoConteudoEl = document.getElementById('qceResultadoConteudo');
+  const btnVer = document.getElementById('qceVerResultado');
   const btnRefazer = document.getElementById('qceRefazer');
   const comparativoEl = document.querySelector('.qce-comparativo');
-  let ultimoResultado = null; // guarda o café recomendado pra poder redesenhar o card se o idioma mudar depois de já mostrar o resultado
 
-  document.querySelectorAll('.qce-question').forEach((q) => {
-    const num = q.dataset.q;
+  const qCaminho = document.querySelector('.qce-question[data-q="0"]');
+  const qPreparo = document.querySelector('.qce-question[data-q="1"]');
+  const qPuroLeite = document.querySelector('.qce-question[data-q="2"]');
+  const qPresentear = document.querySelector('.qce-question[data-q="presentear"]');
+  const qEscritorio = document.querySelector('.qce-question[data-q="escritorio"]');
+
+  let caminho = null;
+  let preparo = null;
+  let puroLeite = null;
+  let produtoEscolhido = null;
+  let ultimoResultado = null; // guarda o resultado pra poder redesenhar o card se o idioma mudar depois de já mostrar o resultado
+
+  function atualizarPerguntasVisiveis() {
+    qPreparo.hidden = caminho !== 'dia-a-dia';
+    qPuroLeite.hidden = caminho !== 'dia-a-dia';
+    qPresentear.hidden = caminho !== 'presentear';
+    qEscritorio.hidden = caminho !== 'escritorio';
+  }
+
+  function podeVerResultado() {
+    if (caminho === 'dia-a-dia') return !!preparo && !!puroLeite;
+    if (caminho === 'presentear' || caminho === 'escritorio') return !!produtoEscolhido;
+    if (caminho === 'experimentar') return true;
+    return false;
+  }
+
+  function marcarAtivo(grupo, btn) {
+    grupo.querySelectorAll('.qce-opcao').forEach((b) => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+  }
+
+  qCaminho.querySelectorAll('.qce-opcao').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      marcarAtivo(qCaminho, btn);
+      caminho = btn.dataset.caminho;
+      // Trocar de caminho invalida resposta de outro caminho -- sem isso,
+      // dava pra responder "presentear" e depois voltar pra "meu café de
+      // todo dia" com o botão já liberado sem ter respondido preparo/leite.
+      preparo = null; puroLeite = null; produtoEscolhido = null;
+      [qPreparo, qPuroLeite, qPresentear, qEscritorio].forEach((q) => {
+        q.querySelectorAll('.qce-opcao.ativo').forEach((b) => b.classList.remove('ativo'));
+      });
+      atualizarPerguntasVisiveis();
+      btnVer.disabled = !podeVerResultado();
+    });
+  });
+
+  qPreparo.querySelectorAll('.qce-opcao').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      marcarAtivo(qPreparo, btn);
+      preparo = { especial: Number(btn.dataset.especial), tradicional: Number(btn.dataset.tradicional), forca: btn.dataset.forca || null };
+      btnVer.disabled = !podeVerResultado();
+    });
+  });
+
+  qPuroLeite.querySelectorAll('.qce-opcao').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      marcarAtivo(qPuroLeite, btn);
+      puroLeite = { especial: Number(btn.dataset.especial), tradicional: Number(btn.dataset.tradicional) };
+      btnVer.disabled = !podeVerResultado();
+    });
+  });
+
+  [qPresentear, qEscritorio].forEach((q) => {
     q.querySelectorAll('.qce-opcao').forEach((btn) => {
       btn.addEventListener('click', () => {
-        q.querySelectorAll('.qce-opcao').forEach((b) => b.classList.remove('ativo'));
-        btn.classList.add('ativo');
-        respostas[num] = { especial: Number(btn.dataset.especial), tradicional: Number(btn.dataset.tradicional), forca: btn.dataset.forca || null };
-        btnVer.disabled = Object.values(respostas).some((r) => r === null);
+        marcarAtivo(q, btn);
+        produtoEscolhido = btn.dataset.produto;
+        btnVer.disabled = !podeVerResultado();
       });
     });
   });
+
+  const FICHA_POR_PRODUTO = {
+    'combo-experiencia-so-graos': 'index.html?categoria=kits#produto-combo-experiencia-so-graos',
+    'combo-classicos-so-graos': 'index.html?categoria=kits#produto-combo-classicos-so-graos',
+    'combo-especiais-so-graos': 'index.html?categoria=kits#produto-combo-especiais-so-graos',
+    'combo-trio-so-graos': 'index.html?categoria=kits#produto-combo-trio-so-graos',
+    'cafe-tradicional-500-moido': 'cafe-tradicional-500g.html',
+    'drip-coffee-caixa-10': 'drip-coffee.html?sku=drip-coffee-caixa-10'
+  };
+
+  function calcularResultado() {
+    if (caminho === 'experimentar') {
+      return { produtoId: 'drip-coffee-unidade', fichaUrl: 'drip-coffee.html?sku=drip-coffee-unidade', origem: 'experimentar' };
+    }
+    if (caminho === 'presentear' || caminho === 'escritorio') {
+      return { produtoId: produtoEscolhido, fichaUrl: FICHA_POR_PRODUTO[produtoEscolhido], origem: caminho };
+    }
+    // "Meu café de todo dia" -- mesma lógica de sempre: método de preparo
+    // (P1) decide sozinho quando força Especial (só funciona moendo na
+    // hora, ou seja, comprando em grãos); senão soma os pontos de preparo +
+    // puro/leite (empate vai pro Tradicional, não empurra o Especial à toa).
+    const forca = preparo.forca;
+    const totalEspecial = preparo.especial + puroLeite.especial;
+    const totalTradicional = preparo.tradicional + puroLeite.tradicional;
+    const especialVence = forca ? forca === 'especial' : totalEspecial > totalTradicional;
+    return {
+      produtoId: especialVence ? 'cafe-especial-500-grao' : 'cafe-tradicional-500-moido',
+      fichaUrl: especialVence ? 'cafe-especial-500g.html?sku=cafe-especial-500-grao' : 'cafe-tradicional-500g.html',
+      origem: 'dia-a-dia'
+    };
+  }
 
   // Redesenha o card do resultado no idioma atual -- chamada tanto ao
   // terminar o quiz quanto de novo se o visitante trocar o idioma depois
   // (o innerHTML não tem data-i18n, então não se atualiza sozinho).
   function renderizarResultado() {
-    const { produtoId, fichaUrl, tituloKey, descKey } = ultimoResultado;
+    const { produtoId, fichaUrl, origem } = ultimoResultado;
 
     // Foto e preço vêm sempre do catálogo (PRODUCTS, carregado por
     // carregarCatalogo() em main.js) -- nunca escritos aqui -- pra não
@@ -372,12 +484,26 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     const dripUnidade = PRODUCTS.find((p) => p.id === 'drip-coffee-unidade');
     const precoDripFormatado = `R$ ${dripUnidade.preco.toFixed(2).replace('.', ',')}`;
 
+    // "Meu café de todo dia" usa texto escrito pra comparar as duas linhas;
+    // os outros caminhos reaproveitam nome/descrição do próprio catálogo
+    // (já traduzidos, sempre em dia com o que a ficha do produto diz).
+    let titulo, desc;
+    if (origem === 'dia-a-dia') {
+      const especial = produtoId === 'cafe-especial-500-grao';
+      titulo = t(especial ? 'qce_resultado_especial_title' : 'qce_resultado_trad_title');
+      desc = t(especial ? 'qce_resultado_especial_desc' : 'qce_resultado_trad_desc');
+    } else {
+      titulo = nomeProduto(produto);
+      desc = descricaoProduto(produto);
+      if (produtoId === 'combo-especiais-so-graos' && origem === 'escritorio') desc += ' ' + t('qce_aviso_moedor');
+    }
+
     resultadoConteudoEl.innerHTML = `
       <div class="qce-resultado-card">
-        <div class="qce-resultado-img">${produto.img ? `<img src="${produto.img}" alt="${nomeProduto(produto)}" loading="lazy">` : ''}</div>
+        <div class="qce-resultado-img">${produto.img ? `<img src="${produto.img}" alt="${titulo}" loading="lazy">` : ''}</div>
         <div class="qce-resultado-info">
-          <h2>${t(tituloKey)}</h2>
-          <p>${t(descKey)}</p>
+          <h2>${titulo}</h2>
+          <p>${desc}</p>
           <div class="produto-precos">
             <span class="produto-peso">${pesoHtml(produto)}</span>
             ${priceHtml(produto)}
@@ -388,7 +514,7 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
           </div>
         </div>
       </div>
-      <p class="qce-resultado-duvida">${t('qce_resultado_duvida', { preco: precoDripFormatado })}</p>
+      ${origem === 'dia-a-dia' ? `<p class="qce-resultado-duvida">${t('qce_resultado_duvida', { preco: precoDripFormatado })}</p>` : ''}
     `;
     document.getElementById('qceComprar').addEventListener('click', () => {
       Cart.add(produtoId);
@@ -397,34 +523,21 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   }
 
   btnVer.addEventListener('click', () => {
-    // Método de preparo (P1) decide sozinho na maioria dos casos: máquina
-    // (prensa francesa/espresso/cafeteira italiana) só funciona bem moendo
-    // na hora, ou seja, comprando em grãos -- não dá pra fazer com pó.
-    // Coado funciona igual com o moído, então trava no Tradicional. Só
-    // "não preparo" (sem máquina nem método fixo) segue pela pontuação
-    // normal de P2/P3.
-    const forca = Object.values(respostas).map((r) => r.forca).find((f) => f);
-    const totalEspecial = Object.values(respostas).reduce((s, r) => s + r.especial, 0);
-    const totalTradicional = Object.values(respostas).reduce((s, r) => s + r.tradicional, 0);
-    const especialVence = forca ? forca === 'especial' : totalEspecial > totalTradicional;
-
-    ultimoResultado = {
-      produtoId: especialVence ? 'cafe-especial-500-grao' : 'cafe-tradicional-500-moido',
-      fichaUrl: especialVence ? 'cafe-especial-500g.html?sku=cafe-especial-500-grao' : 'cafe-tradicional-500g.html',
-      tituloKey: especialVence ? 'qce_resultado_especial_title' : 'qce_resultado_trad_title',
-      descKey: especialVence ? 'qce_resultado_especial_desc' : 'qce_resultado_trad_desc'
-    };
+    ultimoResultado = calcularResultado();
     renderizarResultado();
 
     quizEl.hidden = true;
-    comparativoEl.hidden = false;
+    // O comparativo honesto é especificamente Tradicional x Especial -- só
+    // faz sentido mostrar pra quem passou pelo caminho "meu café de todo dia".
+    comparativoEl.hidden = ultimoResultado.origem !== 'dia-a-dia';
     resultadoEl.hidden = false;
     resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   btnRefazer.addEventListener('click', () => {
-    Object.keys(respostas).forEach((k) => { respostas[k] = null; });
+    caminho = null; preparo = null; puroLeite = null; produtoEscolhido = null;
     document.querySelectorAll('.qce-opcao.ativo').forEach((b) => b.classList.remove('ativo'));
+    atualizarPerguntasVisiveis();
     btnVer.disabled = true;
     resultadoEl.hidden = true;
     quizEl.hidden = false;
@@ -439,6 +552,8 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
     if (typeof onLanguageChangeAnterior === 'function') onLanguageChangeAnterior(lang);
     if (ultimoResultado && !resultadoEl.hidden) renderizarResultado();
   };
+
+  atualizarPerguntasVisiveis(); // esconde preparo/puro-leite/presentear/escritório até a 1ª pergunta ser respondida
 })();
 </script>
 </body>
