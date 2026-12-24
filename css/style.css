@@ -522,6 +522,13 @@ a { text-decoration: none; color: inherit; }
 .qce-comparativo h3 { font-size: 16px; margin-bottom: 10px; }
 .qce-comparativo p { color: var(--text-soft); line-height: 1.7; margin: 0; }
 
+.qce-formatos-section > p { max-width: 720px; }
+.qce-formatos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+.qce-formato-card { background: #F7F5F4; border-radius: var(--radius); padding: 22px; }
+.qce-formato-card h3 { font-size: 18px; margin-bottom: 10px; }
+.qce-formato-card .produto-precos { margin-bottom: 16px; }
+.qce-formato-card .pe-ficha { margin-bottom: 0; gap: 14px 16px; }
+
 /* WhatsApp flutuante */
 .whatsapp-float {
   position: fixed; right: 20px; bottom: 20px; z-index: 80;
@@ -1024,6 +1031,8 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
 .pe-escala-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: var(--text-soft); }
 .pe-escala-barra { height: 6px; border-radius: 999px; background: #e8dfd3; overflow: hidden; }
 .pe-escala-barra span { display: block; height: 100%; background: var(--laranja); border-radius: 999px; }
+.pe-comparar-link { margin-top: 18px; }
+.pe-comparar-link a { font-weight: 700; color: var(--laranja); }
 
 .pe-rendimento { background: #F7F5F4; border-radius: var(--radius); padding: 20px; font-weight: 700; color: var(--expresso); }
 
@@ -1109,6 +1118,7 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
   .qce-resultado-card { flex-direction: column; }
   .qce-resultado-img { flex-basis: auto; width: 140px; height: 140px; margin: 0 auto; }
   .qce-layout { grid-template-columns: 1fr; }
+  .qce-formatos-grid { grid-template-columns: 1fr; }
   .hero { padding: 56px 0; min-height: 320px; background-image: linear-gradient(rgba(33,23,20,.85), rgba(33,23,20,.85)), url('../assets/plantacao-real-hero-mobile.jpg'); }
   .hero-text { text-align: center; margin: 0 auto; }
   .hero-sub { margin-left: auto; margin-right: auto; }

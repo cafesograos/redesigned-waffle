@@ -198,6 +198,18 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   </div>
 </section>
 
+<!-- Comparador dos 3 formatos do café do dia a dia -- sempre visível (não
+     depende de ter respondido o quiz), pra poder ser linkado direto das
+     páginas de produto. Dados sempre vindos de PRODUCTS (ver
+     renderizarComparadorFormatos), nunca escritos fixos aqui. -->
+<section class="pe-secao qce-formatos-section" id="comparador-formatos">
+  <div class="container politica-inner qce-politica-inner">
+    <h2 data-i18n="qce_comparador_title">Tradicional, Especial ou Drip Coffee: compare os 3 formatos</h2>
+    <p data-i18n="qce_comparador_intro">Se você bebe café com leite, bem forte ou várias vezes ao dia, o Tradicional já entrega o que você precisa, com ótimo custo-benefício. O Especial compensa quando você bebe puro e quer perceber mais nuance de sabor. Já o Drip Coffee é o mesmo café do Tradicional, só que em sachê individual, pronto em segundos e sem precisar de coador. Nenhuma opção é "melhor" de verdade: é sobre o que combina com o seu momento.</p>
+    <div class="qce-formatos-grid" id="qceFormatosGrid"></div>
+  </div>
+</section>
+
 <footer class="site-footer bean-pattern">
   <div class="container footer-grid">
     <div class="footer-col footer-col-wide">
@@ -551,9 +563,60 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   window.onLanguageChange = function (lang) {
     if (typeof onLanguageChangeAnterior === 'function') onLanguageChangeAnterior(lang);
     if (ultimoResultado && !resultadoEl.hidden) renderizarResultado();
+    renderizarComparadorFormatos();
   };
 
   atualizarPerguntasVisiveis(); // esconde preparo/puro-leite/presentear/escritório até a 1ª pergunta ser respondida
+
+  // Comparador dos 3 formatos (Tradicional / Especial / Drip Coffee) --
+  // sempre visível, independente do quiz. Intensidade do Drip Coffee não
+  // existe como campo próprio no catálogo porque é o mesmo café torrado do
+  // Tradicional (confirmado pelo dono, 24/12/2026): reaproveita o valor de
+  // lá em vez de inventar um número novo.
+  const formatosGridEl = document.getElementById('qceFormatosGrid');
+
+  function cardFormato(produto, formatoTexto, pontuacao, intensidade, precisaTexto) {
+    return `
+      <div class="qce-formato-card">
+        <h3>${nomeProduto(produto)}</h3>
+        <div class="produto-precos">
+          <span class="produto-peso">${pesoHtml(produto)}</span>
+          ${priceHtml(produto)}
+        </div>
+        <dl class="pe-ficha">
+          <div><dt>${t('qce_comparador_row_formato')}</dt><dd>${formatoTexto}</dd></div>
+          <div><dt>${t('qce_comparador_row_pontuacao')}</dt><dd>${pontuacao}</dd></div>
+          <div><dt>${t('qce_comparador_row_intensidade')}</dt><dd>${intensidade}</dd></div>
+          <div style="grid-column: 1 / -1;"><dt>${t('qce_comparador_row_precisa')}</dt><dd>${precisaTexto}</dd></div>
+        </dl>
+      </div>
+    `;
+  }
+
+  function renderizarComparadorFormatos() {
+    if (!formatosGridEl) return;
+    const tradicional = PRODUCTS.find((p) => p.id === 'cafe-tradicional-500-moido');
+    const especial = PRODUCTS.find((p) => p.id === 'cafe-especial-500-grao');
+    const drip = PRODUCTS.find((p) => p.id === 'drip-coffee-caixa-10');
+    if (!tradicional || !especial || !drip) return; // catálogo ainda não carregou
+
+    formatosGridEl.innerHTML = [
+      cardFormato(tradicional, t('qce_comparador_trad_formato'), '—', `${tradicional.intensidade}/10`, t('qce_comparador_trad_precisa')),
+      cardFormato(especial, t('qce_comparador_especial_formato'), especial.badge || '—', `${especial.intensidade}/10`, t('qce_comparador_especial_precisa')),
+      cardFormato(drip, t('qce_comparador_drip_formato'), '—', `${tradicional.intensidade}/10${t('qce_comparador_intensidade_nota')}`, t('qce_comparador_drip_precisa'))
+    ].join('');
+  }
+
+  renderizarComparadorFormatos();
+
+  // Catálogo real acabou de chegar da API (ver onCatalogLoaded em main.js) --
+  // redesenha com os preços/dados de verdade, não os de emergência do
+  // js/products.js local.
+  const onCatalogLoadedAnterior = window.onCatalogLoaded;
+  window.onCatalogLoaded = function () {
+    if (typeof onCatalogLoadedAnterior === 'function') onCatalogLoadedAnterior();
+    renderizarComparadorFormatos();
+  };
 })();
 </script>
 </body>
