@@ -380,17 +380,23 @@ function atualizarNatal() {
   }
 
   // Produto em destaque: Combo Experiência (já vem com caixa de presente,
-  // perfeito pro Natal) no lugar do Drip Coffee de sempre.
+  // perfeito pro Natal) no lugar do Drip Coffee de sempre. Fora do Natal,
+  // o link vai pra Caixa com 8 (23/12/2026, mesma decisão da página do
+  // Drip Coffee em si) -- e o selo "Mais vendido" some nesse caso, porque
+  // essa opção não tem venda real que confirme a afirmação.
   const combo = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find((p) => p.id === 'combo-experiencia-so-graos') : null;
   heroProduto.setAttribute('href', ativa
     ? 'index.html?categoria=kits#produto-combo-experiencia-so-graos'
-    : 'drip-coffee.html?sku=drip-coffee-unidade');
+    : 'drip-coffee.html?sku=drip-coffee-caixa-10');
   const seloEl = heroProduto.querySelector('.hero-produto-selo');
-  if (seloEl) seloEl.textContent = ativa ? t('selo_presente_natal') : t('selo_mais_vendido');
+  if (seloEl) {
+    seloEl.style.display = ativa ? 'inline-block' : 'none';
+    seloEl.textContent = t('selo_presente_natal');
+  }
   const imgEl = heroProduto.querySelector('img');
   if (imgEl) {
     imgEl.src = ativa ? IMAGENS_NATAL['assets/produto-combo-experiencia.jpg'] : 'assets/produto-drip-coffee.jpg';
-    imgEl.alt = ativa && combo ? nomeProduto(combo) : 'Drip Coffee: Unidade';
+    imgEl.alt = ativa && combo ? nomeProduto(combo) : 'Drip Coffee';
   }
   const strongEl = heroProduto.querySelector('strong');
   if (strongEl) strongEl.textContent = ativa && combo ? nomeProduto(combo) : t('comece_card3_produto');
