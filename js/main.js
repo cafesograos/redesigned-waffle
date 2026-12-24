@@ -1916,3 +1916,42 @@ window.onLanguageChange = function () {
   window.addEventListener('resize', atualizarDegrade);
   atualizarDegrade();
 })();
+
+// Botão flutuante do WhatsApp: no celular ele é fixo na tela e o conteúdo
+// passa por baixo dele ao rolar — às vezes um botão da página (o "+" de
+// abrir pergunta nas Perguntas Frequentes, por exemplo) acaba bem atrás
+// dele, e o toque vai pro WhatsApp em vez do botão de baixo. Enquanto a
+// pessoa está rolando, o botão some (.rolando, no CSS); quando a rolagem
+// para, só volta se não tiver nenhum link/botão da página embaixo dele —
+// se tiver, continua escondido até a próxima rolagem tirar esse elemento
+// dali, pra nunca sobrepor um controle que dá pra tocar.
+(function () {
+  const botao = document.querySelector('.whatsapp-float');
+  if (!botao) return;
+
+  let temporizador = null;
+
+  function haControleEmbaixo() {
+    const r = botao.getBoundingClientRect();
+    const pontos = [
+      [r.left + r.width / 2, r.top + r.height / 2],
+      [r.left + 4, r.top + 4],
+      [r.right - 4, r.top + 4],
+      [r.left + 4, r.bottom - 4],
+    ];
+    return pontos.some(([x, y]) => document
+      .elementsFromPoint(x, y)
+      .some((el) => el !== botao && !botao.contains(el) && el.closest('a, button, summary')));
+  }
+
+  function aoRolar() {
+    if (window.innerWidth > 800) return; // só é fixo nesse canto no celular
+    botao.classList.add('rolando');
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => {
+      if (!haControleEmbaixo()) botao.classList.remove('rolando');
+    }, 400);
+  }
+
+  window.addEventListener('scroll', aoRolar, { passive: true });
+})();

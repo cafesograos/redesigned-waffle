@@ -1167,8 +1167,13 @@ a.rodape-instagram { display: inline-flex; align-items: center; gap: 6px; }
   .contato-texto { padding: 48px 24px; text-align: center; }
   .contato-links { align-items: center; }
   .contato-imagem { min-height: 200px; }
-  .whatsapp-float { width: 50px; height: 50px; right: 14px; bottom: 14px; }
+  .whatsapp-float { width: 50px; height: 50px; right: 14px; bottom: 14px; transition: opacity .2s, transform .2s; }
   .whatsapp-float svg { width: 26px; height: 26px; }
+  /* Enquanto a pessoa rola a página no celular, esse botão fixo passava por
+     cima de outros botões do conteúdo (ex.: o "+" de abrir pergunta nas
+     Perguntas Frequentes), e o toque podia acabar indo pro WhatsApp em vez
+     do controle de baixo. Ele soma e volta sozinho via JS (ver main.js). */
+  .whatsapp-float.rolando { opacity: 0; transform: scale(.7); pointer-events: none; }
   .popup-cadastro-overlay { right: 10px; left: 10px; bottom: 80px; max-width: none; }
   .rastreio-form { flex-direction: column; }
   .pe-topo { grid-template-columns: 1fr; gap: 24px; }
