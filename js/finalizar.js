@@ -15,7 +15,7 @@
       throw new Error('Sem conexão no momento. Confira sua internet e tente de novo.');
     }
     const dados = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(dados.error || 'Algo deu errado. Tente de novo em instantes.');
+    if (!res.ok) throw Object.assign(new Error(dados.error || 'Algo deu errado. Tente de novo em instantes.'), { campo: dados.campo });
     return dados;
   }
 
@@ -49,6 +49,7 @@
       p.itens.forEach((i) => linha(i.quantidade + 'x ' + i.nome.replace(/ — /g, ', '), i.preco > 0 ? reais(i.preco * i.quantidade) : 'Brinde'));
       linha('Frete', p.frete > 0 ? reais(p.frete) : 'Grátis');
       $('total').textContent = reais(p.total);
+      $('cupom').hidden = !p.cupom;
       $('pedido').hidden = false;
     } catch (err) {
       $('titulo').textContent = 'Não conseguimos abrir o pedido';
@@ -57,10 +58,12 @@
     }
   }
 
-  function mostrarErro(msg) {
+  function mostrarErro(msg, campo = 'documento') {
     $('erro').textContent = msg;
-    $('documento').setAttribute('aria-invalid', msg ? 'true' : 'false');
+    ['documento', 'email'].forEach((id) => $(id).setAttribute('aria-invalid', msg && id === campo ? 'true' : 'false'));
   }
+
+  $('email').addEventListener('input', () => mostrarErro(''));
 
   $('documento').addEventListener('input', () => {
     mostrarErro('');
@@ -90,13 +93,19 @@
       $('documento').focus();
       return;
     }
+    const email = $('cupom').hidden ? '' : $('email').value.trim();
+    if (email && !$('email').checkValidity()) {
+      mostrarErro('Confira o e-mail, ou deixe em branco.', 'email');
+      $('email').focus();
+      return;
+    }
     $('botao').disabled = true;
     $('botao').textContent = 'Abrindo o pagamento...';
     try {
-      const { link } = await chamar('/api/finalizar/documento', { token, documento });
+      const { link } = await chamar('/api/finalizar/documento', { token, documento, email });
       location.href = link;
     } catch (err) {
-      mostrarErro(err.message);
+      mostrarErro(err.message, err.campo);
     }
     $('botao').disabled = false;
     $('botao').textContent = 'Ir para o pagamento';

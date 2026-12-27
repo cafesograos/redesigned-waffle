@@ -18,7 +18,7 @@
   .finalizar .resultado-inner { width: 100%; }
   .finalizar form { text-align: left; margin-top: 18px; }
   .finalizar label { display: block; font-weight: 700; margin-bottom: 6px; }
-  .finalizar input[type="text"] { width: 100%; padding: 14px; font: inherit; font-size: 18px; color: var(--expresso); border: 1px solid #b9aca3; border-radius: var(--radius); }
+  .finalizar input[type="text"], .finalizar input[type="email"] { width: 100%; padding: 14px; font: inherit; font-size: 18px; color: var(--expresso); border: 1px solid #b9aca3; border-radius: var(--radius); }
   .finalizar input[aria-invalid="true"] { border-color: var(--sale); }
   .finalizar .dica { color: var(--text-soft); font-size: 14px; margin: 8px 0 14px; }
   .finalizar .estrangeiro { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; margin-bottom: 18px; min-height: 32px; }
@@ -51,6 +51,11 @@
         <input type="text" id="documento" inputmode="numeric" maxlength="14" autocomplete="off" aria-describedby="dica erro" placeholder="000.000.000-00">
         <p class="dica" id="dica">Precisamos dele para a nota fiscal e para o envio.</p>
         <label class="estrangeiro"><input type="checkbox" id="estrangeiro"> Sou estrangeiro e não tenho CPF</label>
+        <div id="cupom" hidden>
+          <label for="email">Seu e-mail (opcional)</label>
+          <input type="email" id="email" maxlength="120" autocomplete="email" aria-describedby="dica-email erro" placeholder="voce@exemplo.com">
+          <p class="dica" id="dica-email">Para receber a confirmação e 5% de desconto na próxima compra pelo site, válido por 30 dias.</p>
+        </div>
         <p class="erro" id="erro" role="alert"></p>
         <button type="submit" class="btn btn-primary" id="botao">Ir para o pagamento</button>
       </form>
