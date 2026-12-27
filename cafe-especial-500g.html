@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="https://browser.sentry-cdn.com/10.75.0/bundle.min.js" crossorigin="anonymous"></script>
-<script>Sentry.init({ dsn: "https://084a413fa37df209b12203d19a1018b6@o4512112881696768.ingest.us.sentry.io/4512113084727296" });</script>
+<script>Sentry.init({ dsn: "https://084a413fa37df209b12203d19a1018b6@o4512112881696768.ingest.us.sentry.io/4512113084727296", ignoreErrors: ["Java object is gone"] });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Café Especial 500g: 84 pontos SCA | Café Só Grãos</title>
 <meta name="description" content="Café Especial 100% arábica, 84 pontos SCA avaliado pela Coopercitrus. Em grãos ou moído, 500g. Entrega para todo o Brasil.">
@@ -85,11 +85,13 @@
 </script>
 <!-- Microsoft Clarity: mapa de calor e gravação de sessão (cadastro do dono, 01/12/2026) -->
 <script type="text/javascript">
+  if (location.hostname !== 'localhost') {
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zmhs1jggwg");
+  }
 </script>
 <!-- Meta Pixel Code -->
 <script>

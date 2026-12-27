@@ -2229,8 +2229,29 @@ const TRANSLATIONS = {
 const IDIOMA_PADRAO = 'pt';
 const IDIOMAS_VALIDOS = Object.keys(TRANSLATIONS);
 
+// Leitura/gravação segura do localStorage/sessionStorage -- alguns
+// navegadores bloqueiam os dois (modo privado restrito, política de
+// empresa), e aí só tocar neles já lança erro, antes de qualquer get/set.
+// Usado em várias páginas (idioma, carrinho, funil, popup de cadastro):
+// sem isso, um navegador bloqueado quebrava até o idioma padrão.
+function lerArmazenamento(tipo, chave) {
+  try {
+    return (tipo === 'local' ? localStorage : sessionStorage).getItem(chave);
+  } catch (err) {
+    return null;
+  }
+}
+function gravarArmazenamento(tipo, chave, valor) {
+  try {
+    (tipo === 'local' ? localStorage : sessionStorage).setItem(chave, valor);
+  } catch (err) {
+    // Sem storage disponível: segue sem salvar (ex.: idioma volta ao
+    // padrão na próxima visita, funil/popup podem repetir na mesma sessão).
+  }
+}
+
 function idiomaAtual() {
-  const salvo = localStorage.getItem('cafesograos-idioma');
+  const salvo = lerArmazenamento('local', 'cafesograos-idioma');
   return IDIOMAS_VALIDOS.includes(salvo) ? salvo : IDIOMA_PADRAO;
 }
 
@@ -2298,7 +2319,7 @@ function aplicarTraducoes(lang) {
 
 function setLanguage(lang) {
   if (!IDIOMAS_VALIDOS.includes(lang)) return;
-  localStorage.setItem('cafesograos-idioma', lang);
+  gravarArmazenamento('local', 'cafesograos-idioma', lang);
   aplicarTraducoes(lang);
   // Catálogo (nomes/descrições de produto) e avaliações já carregadas
   // precisam ser redesenhados no novo idioma — cada página expõe seu

@@ -535,8 +535,8 @@ function renderFilterPills() {
 document.getElementById('buscaProdutos')?.addEventListener('input', (e) => {
   searchQuery = e.target.value;
   renderProducts();
-  if (searchQuery.trim() && !sessionStorage.getItem('funil_busca_usada_enviado')) {
-    sessionStorage.setItem('funil_busca_usada_enviado', '1');
+  if (searchQuery.trim() && !lerArmazenamento('session', 'funil_busca_usada_enviado')) {
+    gravarArmazenamento('session', 'funil_busca_usada_enviado', '1');
     rastrearFunil('funil_busca_usada');
   }
 });
@@ -999,8 +999,8 @@ function openCart() {
   // não deveria contar como vários "entrou no carrinho" no funil.
   // sessionStorage (não variável solta) porque cada página carrega main.js
   // do zero -- ver mesma ideia no popup de cadastro, logo abaixo.
-  if (!sessionStorage.getItem('funil_carrinho_aberto_enviado')) {
-    sessionStorage.setItem('funil_carrinho_aberto_enviado', '1');
+  if (!lerArmazenamento('session', 'funil_carrinho_aberto_enviado')) {
+    gravarArmazenamento('session', 'funil_carrinho_aberto_enviado', '1');
     rastrearFunil('funil_carrinho_aberto');
   }
 }
@@ -1138,8 +1138,8 @@ async function calcularFreteCep() {
     if (secaoSeusDados) secaoSeusDados.scrollIntoView({ behavior: 'smooth', block: 'start' });
     // Só a primeira vez por visita -- recalcular o mesmo CEP de novo (ou
     // trocar de página com o carrinho aberto) não deveria contar de novo.
-    if (!sessionStorage.getItem('funil_cep_calculado_enviado')) {
-      sessionStorage.setItem('funil_cep_calculado_enviado', '1');
+    if (!lerArmazenamento('session', 'funil_cep_calculado_enviado')) {
+      gravarArmazenamento('session', 'funil_cep_calculado_enviado', '1');
       rastrearFunil('funil_cep_calculado', { cep_uf: endereco.uf });
     }
     const freteTexto = frete.valor === 0 ? t('msg_frete_gratis') : 'R$ ' + frete.valor.toFixed(2).replace('.', ',');
@@ -1291,9 +1291,9 @@ function mostrarErroCheckout(msg, focusId) {
 function rastrearCampoPreenchidoAoSair(inputId, nomeCampo) {
   const chave = `funil_campo_${nomeCampo}_enviado`;
   document.getElementById(inputId)?.addEventListener('blur', (e) => {
-    if (sessionStorage.getItem(chave)) return;
+    if (lerArmazenamento('session', chave)) return;
     if (!e.target.value.trim()) return;
-    sessionStorage.setItem(chave, '1');
+    gravarArmazenamento('session', chave, '1');
     rastrearFunil('funil_campo_preenchido', { campo: nomeCampo });
   });
 }
@@ -1810,7 +1810,7 @@ carregarCatalogo();
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Falha ao cadastrar');
 
-      localStorage.setItem(CADASTRADO_KEY, '1');
+      gravarArmazenamento('local', CADASTRADO_KEY, '1');
       statusEl.textContent = t('popup_cadastro_msg_sucesso');
       setTimeout(fechar, 2000);
     } catch (err) {
@@ -1830,7 +1830,7 @@ carregarCatalogo();
   // clicou pra fazer algo interativo, interromper com outro formulário por
   // cima anula o propósito de ter o quiz.
   const ehPaginaDoQuiz = location.pathname.endsWith('/qual-cafe-escolher.html');
-  if (!ehPaginaDoQuiz && !localStorage.getItem(CADASTRADO_KEY) && !sessionStorage.getItem(JA_MOSTROU_SESSAO_KEY)) {
+  if (!ehPaginaDoQuiz && !lerArmazenamento('local', CADASTRADO_KEY) && !lerArmazenamento('session', JA_MOSTROU_SESSAO_KEY)) {
     setTimeout(() => {
       // Esse popup oferece o brinde de boas-vindas (Drip Coffee + cashback),
       // que fica pausado durante a Black pra não confundir com o copo/frete
@@ -1840,7 +1840,7 @@ carregarCatalogo();
       freteGratisConfigPronta.then(() => {
         if (blackFridayAtiva()) return;
         overlay.classList.add('open');
-        sessionStorage.setItem(JA_MOSTROU_SESSAO_KEY, '1');
+        gravarArmazenamento('session', JA_MOSTROU_SESSAO_KEY, '1');
       });
     }, 6000);
   }
