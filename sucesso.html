@@ -109,6 +109,23 @@ src="https://www.facebook.com/tr?id=1812177366630929&ev=PageView&noscript=1"
   const preferenceId = params.get('order_nsu') || params.get('preference_id');
   if (!preferenceId) return;
 
+  // A própria URL de volta já traz "transaction_nsu" e "slug" (documentação
+  // oficial da InfinitePay: "o comprador volta pela redirect_url com
+  // receipt_url, order_nsu, slug, capture_method e transaction_nsu") -- os
+  // mesmos dois dados que a confirmação de pagamento exige e que, até aqui,
+  // só vinham pelo aviso (webhook) da InfinitePay, que pode nunca chegar
+  // (varredura 31/12/2026, item 2). Manda pro backend confirmar na hora,
+  // sem esperar o webhook; fire-and-forget, não atrasa o resto da página.
+  const transactionNsu = params.get('transaction_nsu');
+  const slug = params.get('slug');
+  if (transactionNsu || slug) {
+    fetch('https://cafesograos-backend-production.up.railway.app/api/pedido/' + encodeURIComponent(preferenceId) + '/retorno-pagamento', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transaction_nsu: transactionNsu, slug })
+    }).catch(() => {});
+  }
+
   // A InfinitePay só nos dá uma única redirect_url (diferente do Mercado
   // Pago, que tinha back_urls separadas pra success/pending/failure) —
   // ou seja, o cliente pode cair aqui mesmo com o pagamento ainda em
