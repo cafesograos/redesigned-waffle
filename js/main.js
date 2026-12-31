@@ -1312,6 +1312,12 @@ function documentoValido(valor) {
   const digitos = String(valor || '').replace(/\D/g, '');
   if (digitos.length === 11) return cpfValido(digitos);
   const texto = String(valor || '').trim();
+  // Passaporte de verdade tem pelo menos uma letra (ex.: "AB123456") -- um
+  // texto só de números/pontuação que não bate com CPF (11 dígitos certos)
+  // é quase sempre um CPF digitado errado (número faltando ou sobrando),
+  // não um passaporte estrangeiro -- aceitar isso calado escondia o erro
+  // (varredura 31/12/2026, item 4).
+  if (!/[a-zA-Z]/.test(texto)) return false;
   return texto.length >= 5 && texto.length <= 20;
 }
 
