@@ -44,12 +44,19 @@ const Cart = {
     }, 0);
     // Soma o peso do brinde de boas-vindas (Drip Coffee) mesmo sem saber ainda
     // se esse cliente é novo — nesse ponto do checkout (CEP calculado antes
-    // do e-mail) não dá pra saber se ele tem direito ao brinde. Estimar o
-    // frete já contando esse peso evita que o valor mostrado aqui fique mais
-    // barato do que o frete realmente cobrado depois em /api/create-preference
-    // (que soma esse peso de verdade pra cliente novo).
+    // do e-mail) não dá pra saber se ele tem direito ao brinde, nem se ganha
+    // 1 ou 2 sachês (só quem se cadastrou antes no popup ganha 2, ver
+    // brindeQuantidade em rotas-site.js). Estimar o frete já contando o pior
+    // caso (2 sachês) evita que o valor mostrado aqui fique mais barato do
+    // que o frete realmente cobrado depois em /api/create-preference.
+    // pesoGramasBrindeUnidade é o peso de 1 sachê avulso (30g, confirmado com
+    // o dono em 31/12/2026) -- NÃO pesoGramas (esse é da caixa inteira de 8,
+    // 300g, só faz sentido pra quem compra a caixa de verdade). Usar
+    // pesoGramas aqui era o motivo do frete do carrinho divergir do frete
+    // cobrado de verdade no pagamento (varredura 31/12/2026).
     const brinde = PRODUCTS.find(p => p.id === 'drip-coffee-caixa-10');
-    const gramasComBrinde = gramas + (brinde ? brinde.pesoGramas || 400 : 400);
+    const pesoBrindeUnidade = brinde ? (brinde.pesoGramasBrindeUnidade || 30) : 30;
+    const gramasComBrinde = gramas + pesoBrindeUnidade * 2;
     return gramasComBrinde / 1000;
   },
 

@@ -160,6 +160,11 @@ let PRODUCTS = [
     precoOriginal: 90.00,
     categorias: ['sache'],
     pesoGramas: 300, // peso total da caixa de 8 com tudo (pedido do dono, 10/12/2026); antes 400g pra 10 sachês
+    // Peso bruto de 1 sachê avulso (confirmado com o dono, 31/12/2026: 15g de
+    // café, 30g bruto com embalagem) -- usado só pro brinde de boas-vindas
+    // (1 ou 2 sachês, ver Cart.totalWeightKg em js/cart.js e brindeQuantidade
+    // no backend), nunca junto com pesoGramas (que é da caixa inteira).
+    pesoGramasBrindeUnidade: 30,
     img: 'assets/produto-drip-coffee.jpg',
     imgs: ['assets/produto-drip-coffee.jpg', 'assets/produto-drip-coffee-rotulo.jpg']
   },

@@ -994,6 +994,11 @@ function openCart() {
   document.getElementById('cartDrawer').classList.add('open');
   document.getElementById('cartOverlay').classList.add('open');
   travarScrollDoBody();
+  // O popup de cadastro do brinde não pode ficar por cima do carrinho
+  // (varredura 31/12/2026 -- no celular ele tapava "Continuar" e "Finalizar
+  // compra"). Fecha sozinho sempre que o carrinho abre, de qualquer jeito
+  // (botão do topo ou "Quero esse café").
+  document.getElementById('popupCadastroOverlay')?.classList.remove('open');
   // Só a primeira abertura por visita -- abrir/fechar o carrinho várias
   // vezes (inclusive navegando entre páginas, já que o carrinho persiste)
   // não deveria contar como vários "entrou no carrinho" no funil.
@@ -1124,8 +1129,25 @@ async function calcularFreteCep() {
       estado: endereco.uf
     };
 
-    document.getElementById('inEndereco').value = endereco.logradouro || '';
-    document.getElementById('inBairroCidade').value = `${endereco.bairro}, ${endereco.localidade}/${endereco.uf}`;
+    // CEP "único" (cidade pequena, 1 CEP só): o ViaCEP não tem rua nem bairro
+    // pra devolver -- antes isso deixava os dois campos vazios E travados
+    // (readonly fixo no HTML), sem jeito de a pessoa digitar e o pedido ia
+    // sem endereço nenhum. Agora, só quando falta, o campo correspondente
+    // fica editável e obrigatório (ver finalizarCheckout) -- cidade/UF
+    // sempre vêm do CEP, nunca digitados, então só rua e bairro mudam.
+    const inEndereco = document.getElementById('inEndereco');
+    const inBairroCidade = document.getElementById('inBairroCidade');
+    const semRua = !endereco.logradouro;
+    const semBairro = !endereco.bairro;
+    inEndereco.readOnly = !semRua;
+    inEndereco.value = endereco.logradouro || '';
+    inBairroCidade.readOnly = !semBairro;
+    if (semBairro) {
+      inBairroCidade.value = '';
+      inBairroCidade.placeholder = `${t('cart_ph_bairro_cidade')} (${endereco.localidade}/${endereco.uf})`;
+    } else {
+      inBairroCidade.value = `${endereco.bairro}, ${endereco.localidade}/${endereco.uf}`;
+    }
     document.getElementById('enderecoFields').hidden = false;
     // #cartBody tem scroll próprio (ver .cart-body no CSS), separado do
     // scroll da página -- sem isso, Nome/Telefone/Continuar (que acabaram de
@@ -1253,6 +1275,24 @@ function cpfValido(cpf) {
   resto = (soma * 10) % 11;
   if (resto === 10 || resto === 11) resto = 0;
   return resto === parseInt(cpf[10], 10);
+}
+
+// Mesma regra do backend (cnpjValido em regras.js) -- CNPJ é opcional (só
+// quem quer nota de empresa preenche), mas sem checar aqui também, um CNPJ
+// digitado errado só aparecia como "não foi possível iniciar o pagamento"
+// genérico, sem dizer que o problema era o CNPJ (varredura 31/12/2026).
+function cnpjValido(cnpj) {
+  cnpj = String(cnpj || '').replace(/\D/g, '');
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  const calcDigito = (base, pesos) => {
+    const soma = pesos.reduce((acc, peso, i) => acc + parseInt(base[i], 10) * peso, 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+  const digito1 = calcDigito(cnpj, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  if (digito1 !== parseInt(cnpj[12], 10)) return false;
+  const digito2 = calcDigito(cnpj, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  return digito2 === parseInt(cnpj[13], 10);
 }
 
 // Mesma regra do backend (documentoValido em server.js): CPF só vale com
@@ -1467,6 +1507,26 @@ async function finalizarCheckout() {
   const msgPreencha = t(retirada ? 'msg_preencha_dados_retirada' : 'msg_preencha_dados');
   if (!nome) { mostrarErroCheckout(msgPreencha, 'inNome'); return; }
   if (!retirada && !numero) { mostrarErroCheckout(msgPreencha, 'inNumero'); return; }
+  // Rua/bairro só viram campo obrigatório quando o ViaCEP não devolveu nada
+  // pra preencher sozinho (CEP "único", cidade pequena) -- nesse caso o
+  // campo fica editável (ver calcularFreteCep) e precisa de algo digitado
+  // pra entregar, exceto em retirada na loja, que não tem entrega nenhuma.
+  const inEndereco = document.getElementById('inEndereco');
+  const inBairroCidade = document.getElementById('inBairroCidade');
+  if (!retirada && !inEndereco.readOnly && !inEndereco.value.trim()) {
+    mostrarErroCheckout(msgPreencha, 'inEndereco');
+    return;
+  }
+  if (!retirada && !inBairroCidade.readOnly && !inBairroCidade.value.trim()) {
+    mostrarErroCheckout(msgPreencha, 'inBairroCidade');
+    return;
+  }
+  // O que a pessoa digitou nesses dois campos nunca chegava no pedido --
+  // Cart.entrega só guardava o que o ViaCEP devolveu, nunca o que foi
+  // editado na tela. Só sobrescreve quando o campo estava editável (senão o
+  // valor já é o mesmo do ViaCEP de qualquer jeito).
+  if (!inEndereco.readOnly) Cart.entrega.endereco = inEndereco.value.trim();
+  if (!inBairroCidade.readOnly) Cart.entrega.bairro = inBairroCidade.value.trim();
   if (!email) { mostrarErroCheckout(msgPreencha, 'inEmail'); return; }
   if (!documentoBruto) { mostrarErroCheckout(msgPreencha, 'inCpf'); return; }
   // O type="email" do navegador aceita endereço sem ponto no domínio (ex.:
@@ -1479,6 +1539,12 @@ async function finalizarCheckout() {
   }
   if (!documentoValido(documentoBruto)) {
     mostrarErroCheckout(t('msg_cpf_invalido'), 'inCpf');
+    return;
+  }
+  if (cnpj && !cnpjValido(cnpj)) {
+    document.getElementById('inCnpj').hidden = false;
+    document.getElementById('btnMostrarCnpj').hidden = true;
+    mostrarErroCheckout(t('msg_cnpj_invalido'), 'inCnpj');
     return;
   }
   esconderErroCheckout();
@@ -1540,6 +1606,13 @@ async function finalizarCheckout() {
       document.getElementById('btnMostrarCupom').hidden = true;
       document.getElementById('inCupom').hidden = false;
       mostrarErroCheckout(t(err.codigo === 'cupom_usado' ? 'msg_cupom_ja_usado' : 'msg_cupom_invalido'), 'inCupom');
+    } else if (err.campo === 'cnpj') {
+      // Rede de segurança -- a checagem de cnpjValido() antes do fetch já
+      // pega isso antes de chegar aqui; isso só cobre o servidor recusar por
+      // outro motivo (ex.: JS desatualizado em cache).
+      document.getElementById('btnMostrarCnpj').hidden = true;
+      document.getElementById('inCnpj').hidden = false;
+      mostrarErroCheckout(t('msg_cnpj_invalido'), 'inCnpj');
     } else {
       alert(t('msg_pagamento_erro'));
     }
@@ -1797,6 +1870,16 @@ carregarCatalogo();
   // então só o X fecha.
   closeBtn.addEventListener('click', fechar);
 
+  // No celular ele nasce recolhido (só título + X, ver CSS) pra nunca cobrir
+  // o botão de compra -- tocar no cartão abre a oferta completa. No
+  // computador o CSS recolhido não se aplica, então isso não muda nada lá.
+  const card = overlay.querySelector('.popup-cadastro');
+  card?.addEventListener('click', (e) => {
+    if (overlay.classList.contains('expandido')) return;
+    if (e.target.closest('.popup-cadastro-close')) return;
+    overlay.classList.add('expandido');
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nome = document.getElementById('popupNome').value.trim();
@@ -1849,6 +1932,8 @@ carregarCatalogo();
       // cima, então aqui isso quase nunca significa esperar de verdade).
       freteGratisConfigPronta.then(() => {
         if (blackFridayAtiva()) return;
+        // Nunca aparece com o carrinho já aberto (varredura 31/12/2026).
+        if (document.getElementById('cartDrawer')?.classList.contains('open')) return;
         overlay.classList.add('open');
         gravarArmazenamento('session', JA_MOSTROU_SESSAO_KEY, '1');
       });
