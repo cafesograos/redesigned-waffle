@@ -97,6 +97,12 @@ let FRETE_GRATIS_CONFIG = null;
 // o front só espelha. Datas com fuso -03:00 explícito, então Date.parse()
 // acerta sozinho não importa o fuso do navegador de quem acessa.
 let BLACK_FRIDAY_CONFIG = null;
+// Copo de brinde de pedido grande (dono, 31/12/2026) -- { ativo, minimo,
+// esgotado }, mesma ideia das duas configs acima: o front só espelha, quem
+// decide de verdade é o backend (/api/create-preference). "esgotado" vem
+// pronto (sim/não) do servidor -- o front nunca sabe quantos copos sobram
+// de verdade, só se a promoção ainda está valendo.
+let COPO_BRINDE_CONFIG = null;
 // Recalcula a fase a partir dos horários (nunca usa o campo "fase" cru do
 // fetch, que fica parado no que valia no momento em que a página carregou)
 // -- sem isso, quem deixasse a aba aberta atravessando a virada de 00h não
@@ -132,6 +138,7 @@ const freteGratisConfigPronta = fetch(`${API_BASE}/api/config`)
   .then((data) => {
     FRETE_GRATIS_CONFIG = data.freteGratis;
     BLACK_FRIDAY_CONFIG = data.blackFriday || null;
+    COPO_BRINDE_CONFIG = data.copoBrinde || null;
   })
   .catch((err) => console.warn('Não foi possível carregar a config de frete grátis:', err));
 

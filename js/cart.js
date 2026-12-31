@@ -56,7 +56,17 @@ const Cart = {
     // cobrado de verdade no pagamento (varredura 31/12/2026).
     const brinde = PRODUCTS.find(p => p.id === 'drip-coffee-caixa-10');
     const pesoBrindeUnidade = brinde ? (brinde.pesoGramasBrindeUnidade || 30) : 30;
-    const gramasComBrinde = gramas + pesoBrindeUnidade * 2;
+    // Copo de brinde de pedido grande (COPO_BRINDE_CONFIG, ver main.js) --
+    // diferente do copo da Black Friday (nunca somado aqui, de propósito
+    // nenhum, era só um buraco antigo), este soma mesmo, porque o dono
+    // pediu explicitamente que o frete do carrinho bata com o cobrado de
+    // verdade no pagamento (31/12/2026). Peso vem de COPO_BRINDE_CONFIG (não
+    // de PRODUCTS.find), porque o copo é um produto escondido, tirado de
+    // propósito de /api/produtos -- nunca aparece em PRODUCTS no cliente.
+    const pesoCopo = this.copoBrindeElegivel() && typeof COPO_BRINDE_CONFIG !== 'undefined' && COPO_BRINDE_CONFIG
+      ? (COPO_BRINDE_CONFIG.pesoGramas || 100)
+      : 0;
+    const gramasComBrinde = gramas + pesoBrindeUnidade * 2 + pesoCopo;
     return gramasComBrinde / 1000;
   },
 
@@ -185,6 +195,20 @@ const Cart = {
     };
   },
 
+  // Copo de brinde de pedido grande (dono, 31/12/2026) -- regra permanente,
+  // independente de data (diferente da Black Friday acima), com estoque
+  // limitado. COPO_BRINDE_CONFIG vem de /api/config (main.js), nunca fixo
+  // aqui -- só é cosmético: quem decide de verdade o que entra no pedido é
+  // o backend em /api/create-preference (usa o subtotal JÁ COM cupom; aqui
+  // usamos totalValue(), sem cupom, porque o carrinho não sabe de cupom
+  // antes de finalizar -- mesma limitação já aceita no frete grátis/Black
+  // acima). Por isso, em casos raros com cupom, esta função pode dizer
+  // "você ganhou" e o copo não entrar de verdade no pedido.
+  copoBrindeElegivel() {
+    if (typeof COPO_BRINDE_CONFIG === 'undefined' || !COPO_BRINDE_CONFIG || !COPO_BRINDE_CONFIG.ativo || COPO_BRINDE_CONFIG.esgotado) return false;
+    return Number(this.totalValue().toFixed(2)) >= COPO_BRINDE_CONFIG.minimo;
+  },
+
   toLineItems() {
     return Object.entries(this.items)
       .map(([id, qty]) => {
@@ -251,6 +275,44 @@ const Cart = {
           </div>
         `;
         itemsEl.appendChild(giftRow);
+      }
+
+      // Copo de brinde de pedido grande (independente da Black Friday acima
+      // -- os dois podem aparecer juntos no mesmo pedido) -- só exibição; o
+      // backend quem decide de verdade em /api/create-preference.
+      if (this.copoBrindeElegivel()) {
+        const copoBrindeRow = document.createElement('div');
+        copoBrindeRow.className = 'cart-item cart-item-brinde';
+        // Sem PRODUCTS.find aqui -- o copo é um produto escondido, tirado de
+        // propósito de /api/produtos, então nunca está em PRODUCTS no
+        // cliente. O nome vem sempre do i18n (igual nos dois idiomas, é
+        // nome próprio, não traduzido -- ver backend/products.js).
+        const nomeCopoBrinde = t('copo_brinde_nome_fallback');
+        copoBrindeRow.innerHTML = `
+          <div class="cart-item-thumb"></div>
+          <div class="cart-item-info">
+            <strong>${esc(nomeCopoBrinde)}</strong>
+            <span>${esc(t('copo_brinde_label'))}</span>
+          </div>
+        `;
+        itemsEl.appendChild(copoBrindeRow);
+      }
+    }
+
+    // Barra separada do frete grátis/Black acima -- o valor mínimo do copo
+    // não depende de CEP, então já pode mostrar antes da pessoa calcular o
+    // frete (diferente da barra de cima, que exige this.entrega.cep).
+    const copoProgressoEl = document.getElementById('cartCopoProgresso');
+    if (copoProgressoEl) {
+      if (count === 0 || typeof COPO_BRINDE_CONFIG === 'undefined' || !COPO_BRINDE_CONFIG || !COPO_BRINDE_CONFIG.ativo || COPO_BRINDE_CONFIG.esgotado) {
+        copoProgressoEl.hidden = true;
+      } else {
+        const ganhou = this.copoBrindeElegivel();
+        copoProgressoEl.hidden = false;
+        copoProgressoEl.textContent = ganhou
+          ? t('copo_brinde_ganhou')
+          : t('copo_brinde_faltam', { valor: Math.max(0, COPO_BRINDE_CONFIG.minimo - this.totalValue()).toFixed(2).replace('.', ',') });
+        copoProgressoEl.classList.toggle('liberado', ganhou);
       }
     }
 

@@ -80,6 +80,28 @@ let PRODUCTS = [
     imgs: ['assets/produto-copo-350.jpg']
   },
   {
+    // Copo de brinde pra pedido grande (ver COPO_BRINDE em backend/regras.js)
+    // -- nunca vendido avulso, só dado de brinde. Mantido aqui (fallback
+    // offline) pra Cart.render() achar o nome/peso mesmo se GET /api/produtos
+    // falhar; "categorias" vazio de propósito, igual ao catálogo real do
+    // backend, que nunca manda esse produto pro cliente de qualquer forma.
+    id: 'copinho-brinde',
+    nome: 'Copinho',
+    nome_en: 'Copinho',
+    nome_es: 'Copinho',
+    nome_fr: 'Copinho',
+    nome_zh: 'Copinho',
+    descricao: 'Copo de brinde, dado em pedidos a partir do valor mínimo da promoção. Nunca vendido avulso.',
+    descricao_en: 'Gift cup, given on orders above the promotion minimum. Never sold separately.',
+    descricao_es: 'Vaso de regalo, entregado en pedidos a partir del mínimo de la promoción. Nunca se vende por separado.',
+    descricao_fr: 'Tasse offerte, donnée sur les commandes au-dessus du minimum de la promotion. Jamais vendue séparément.',
+    descricao_zh: '赠品杯，订单满足活动最低金额时赠送，从不单独出售。',
+    preco: 0,
+    categorias: [],
+    pesoGramas: 100,
+    img: null
+  },
+  {
     id: 'cafe-tradicional-500-moido',
     intensidade: 8, // escala 1-10 (torra encorpada, forte e constante)
     nome: 'Café Tradicional 500g',
