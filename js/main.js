@@ -1195,6 +1195,19 @@ function atualizarOpcaoRetiradaAraraquara(cep) {
     checkboxEl.checked = false;
     Cart.freteTransportadora = null;
   }
+  // O frete pode responder já com a etapa 2 aberta (trocou o CEP e clicou em
+  // Continuar logo em seguida) -- sem isso, a retirada era desmarcada aqui e o
+  // número ficava obrigatório com o campo ainda escondido.
+  atualizarCampoNumero();
+}
+// Retirada no endereço da loja não tem entrega nenhuma pra fazer -- número e
+// complemento não fazem sentido nesse caso, e pedir isso sem precisar travava
+// quem não tinha como preencher (não existe "número" da loja pro cliente
+// digitar).
+function atualizarCampoNumero() {
+  const retirada = !!document.getElementById('inRetiradaAraraquara')?.checked;
+  document.querySelector('.entrega-row-numero').hidden = retirada;
+  return retirada;
 }
 // Marcar "retirar na loja" zera o frete exibido (o que será cobrado de
 // verdade também, já validado de novo no backend) sem precisar recalcular
@@ -1345,13 +1358,7 @@ document.getElementById('btnContinuarEntrega').addEventListener('click', () => {
   salvarCarrinhoAbandonado();
   document.getElementById('checkoutPasso1').hidden = true;
   document.getElementById('checkoutPasso2').hidden = false;
-  // Retirada no endereço da loja não tem entrega nenhuma pra fazer -- número
-  // e complemento não fazem sentido nesse caso, e pedir isso sem precisar
-  // travava quem não tinha como preencher (não existe "número" da loja pro
-  // cliente digitar).
-  const retiradaCheckbox = document.getElementById('inRetiradaAraraquara');
-  const retirada = !!(retiradaCheckbox && retiradaCheckbox.checked);
-  document.querySelector('.entrega-row-numero').hidden = retirada;
+  const retirada = atualizarCampoNumero();
   document.getElementById(retirada ? 'inEmail' : 'inNumero').focus();
   Cart.render();
 });
@@ -1455,10 +1462,13 @@ async function finalizarCheckout() {
     mostrarErroCheckout(t('msg_calcule_frete_antes'), 'inCep');
     return;
   }
-  if (!nome) { mostrarErroCheckout(t('msg_preencha_dados'), 'inNome'); return; }
-  if (!email) { mostrarErroCheckout(t('msg_preencha_dados'), 'inEmail'); return; }
-  if (!documentoBruto) { mostrarErroCheckout(t('msg_preencha_dados'), 'inCpf'); return; }
-  if (!retirada && !numero) { mostrarErroCheckout(t('msg_preencha_dados'), 'inNumero'); return; }
+  // Na retirada o campo de número nem aparece, então o aviso também não pode
+  // falar dele. A ordem segue a da tela: o foco vai pro primeiro campo vazio.
+  const msgPreencha = t(retirada ? 'msg_preencha_dados_retirada' : 'msg_preencha_dados');
+  if (!nome) { mostrarErroCheckout(msgPreencha, 'inNome'); return; }
+  if (!retirada && !numero) { mostrarErroCheckout(msgPreencha, 'inNumero'); return; }
+  if (!email) { mostrarErroCheckout(msgPreencha, 'inEmail'); return; }
+  if (!documentoBruto) { mostrarErroCheckout(msgPreencha, 'inCpf'); return; }
   // O type="email" do navegador aceita endereço sem ponto no domínio (ex.:
   // "nome@hotmailcom") — já vazou pedido aprovado com e-mail assim, cujo
   // envio (confirmação + rastreio) falhou silenciosamente pro cliente nunca
