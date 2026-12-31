@@ -1008,6 +1008,12 @@ function openCart() {
     gravarArmazenamento('session', 'funil_carrinho_aberto_enviado', '1');
     rastrearFunil('funil_carrinho_aberto');
   }
+  // CEP restaurado de uma visita anterior (ver restaurarDadosCheckout) só
+  // recalcula frete na primeira abertura do carrinho desta visita -- nunca
+  // no carregamento da página em si, pra não disparar ViaCEP/calcular-frete
+  // sozinho em toda página do site sem a pessoa ter aberto o carrinho.
+  // Cart.entrega.cep vazio é o sinal de que ainda não recalculou nesta visita.
+  if (!Cart.entrega.cep && document.getElementById('inCep').value) calcularFreteCep();
 }
 function closeCart() {
   document.getElementById('cartDrawer').classList.remove('open');
@@ -1422,6 +1428,42 @@ document.getElementById('btnVoltarEntrega').addEventListener('click', () => {
   document.getElementById('checkoutPasso1').hidden = false;
   Cart.render();
 });
+
+// Guarda o que a pessoa já digitou no checkout (nome, telefone, CEP, número,
+// complemento, e-mail, CPF/CNPJ) pra preencher sozinho se ela voltar depois
+// -- sem isso, quem caía em falha.html/pendente.html (pagamento recusado ou
+// travado) e clicava em "Voltar à loja" tinha que digitar tudo de novo do
+// zero, porque Cart.entrega/Cart.cliente só existem em memória e nunca
+// sobrevivem a um reload (ver comentário no topo de cart.js). Só os CAMPOS
+// DE TEXTO ficam salvos aqui, local no navegador da própria pessoa -- o
+// frete em si (preço, prazo) nunca é salvo, continua sendo recalculado do
+// zero a cada CEP (calcularFreteCep), igual já era.
+const CHECKOUT_DADOS_KEY = 'cafesograos-checkout-dados';
+const CAMPOS_CHECKOUT_PERSISTIDOS = ['inNome', 'inTelefone', 'inCep', 'inNumero', 'inComplemento', 'inEmail', 'inCpf', 'inCnpj'];
+
+function salvarDadosCheckout() {
+  const dados = {};
+  CAMPOS_CHECKOUT_PERSISTIDOS.forEach((id) => {
+    dados[id] = document.getElementById(id).value;
+  });
+  gravarArmazenamento('local', CHECKOUT_DADOS_KEY, JSON.stringify(dados));
+}
+
+function restaurarDadosCheckout() {
+  const salvo = lerArmazenamento('local', CHECKOUT_DADOS_KEY);
+  if (!salvo) return;
+  let dados;
+  try { dados = JSON.parse(salvo); } catch (err) { return; }
+  CAMPOS_CHECKOUT_PERSISTIDOS.forEach((id) => {
+    const campo = document.getElementById(id);
+    if (campo && !campo.value && dados[id]) campo.value = dados[id];
+  });
+}
+
+CAMPOS_CHECKOUT_PERSISTIDOS.forEach((id) => {
+  document.getElementById(id).addEventListener('input', salvarDadosCheckout);
+});
+restaurarDadosCheckout();
 
 // CPF: formata ###.###.###-## enquanto a pessoa digita (só quando é só
 // número -- cliente estrangeiro digitando passaporte, que pode ter letra,
