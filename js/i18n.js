@@ -362,7 +362,7 @@ const TRANSLATIONS = {
     cart_frete_dica: 'Frete grátis a partir de R${valor}, conforme a sua região — calcule abaixo pro seu CEP.',
     cart_continuar_btn: 'Continuar', cart_voltar_btn: '← Voltar',
     cart_whatsapp_exit: 'Prefere pedir pelo WhatsApp?',
-    cart_retirada_araraquara: 'Prefiro retirar no nosso endereço em Araraquara (sem custo de frete)',
+    cart_retirada_araraquara: 'Prefiro retirar no nosso endereço em Araraquara (sem custo de frete) — pode ser até no mesmo dia, a combinar',
     cart_cpf_explicacao: 'Pedimos o CPF (ou o passaporte, se você não tiver CPF) porque é necessário para emitir a nota fiscal e para o envio.',
 
     lightbox_close: 'Fechar', lightbox_prev: 'Imagem anterior', lightbox_next: 'Próxima imagem',
@@ -371,6 +371,7 @@ const TRANSLATIONS = {
 
     msg_cep_invalido: 'Digite um CEP válido.', msg_calculando_frete: 'Calculando frete...',
     msg_frete_gratis: 'Grátis', msg_frete_resultado: 'Frete: {frete} · entrega em até {prazo} dias úteis',
+    msg_frete_resultado_araraquara: 'Frete: {frete} · entrega no próximo dia útil',
     cart_frete_faltam: 'Faltam {valor} para o frete grátis', cart_frete_liberado: '🎉 Frete grátis conquistado!',
     msg_frete_erro: 'Não foi possível calcular o frete. Confira o CEP e tente de novo.',
     msg_calcule_frete_antes: 'Calcule o frete antes de finalizar a compra.',
@@ -807,7 +808,7 @@ const TRANSLATIONS = {
     cart_frete_dica: 'Free shipping from R${valor}, depending on your region — calculate below for your ZIP code.',
     cart_continuar_btn: 'Continue', cart_voltar_btn: '← Back',
     cart_whatsapp_exit: 'Prefer to order via WhatsApp?',
-    cart_retirada_araraquara: 'I\'d rather pick it up at our address in Araraquara (no shipping cost)',
+    cart_retirada_araraquara: 'I\'d rather pick it up at our address in Araraquara (no shipping cost) — can even be same-day, by arrangement',
     cart_cpf_explicacao: 'We ask for your CPF (or your passport number, if you have no CPF) because it is required to issue the invoice and for shipping.',
 
     lightbox_close: 'Close', lightbox_prev: 'Previous image', lightbox_next: 'Next image',
@@ -816,6 +817,7 @@ const TRANSLATIONS = {
 
     msg_cep_invalido: 'Enter a valid ZIP code.', msg_calculando_frete: 'Calculating shipping...',
     msg_frete_gratis: 'Free', msg_frete_resultado: 'Shipping: {frete} · delivery within {prazo} business days',
+    msg_frete_resultado_araraquara: 'Shipping: {frete} · delivery next business day',
     cart_frete_faltam: '{valor} left for free shipping', cart_frete_liberado: '🎉 Free shipping unlocked!',
     msg_frete_erro: 'We could not calculate shipping. Please check the ZIP code.',
     msg_calcule_frete_antes: 'Calculate shipping before checking out.',
@@ -1252,7 +1254,7 @@ const TRANSLATIONS = {
     cart_frete_dica: 'Envío gratis desde R${valor}, según tu región — calcula abajo para tu código postal.',
     cart_continuar_btn: 'Continuar', cart_voltar_btn: '← Volver',
     cart_whatsapp_exit: '¿Prefieres pedir por WhatsApp?',
-    cart_retirada_araraquara: 'Prefiero retirar en nuestra dirección en Araraquara (sin costo de envío)',
+    cart_retirada_araraquara: 'Prefiero retirar en nuestra dirección en Araraquara (sin costo de envío) — puede ser incluso el mismo día, a coordinar',
     cart_cpf_explicacao: 'Pedimos tu CPF (o el número de tu pasaporte, si no tienes CPF) porque es necesario para emitir la factura y para el envío.',
 
     lightbox_close: 'Cerrar', lightbox_prev: 'Imagen anterior', lightbox_next: 'Siguiente imagen',
@@ -1261,6 +1263,7 @@ const TRANSLATIONS = {
 
     msg_cep_invalido: 'Ingresa un código postal válido.', msg_calculando_frete: 'Calculando envío...',
     msg_frete_gratis: 'Gratis', msg_frete_resultado: 'Envío: {frete} · entrega en hasta {prazo} días hábiles',
+    msg_frete_resultado_araraquara: 'Envío: {frete} · entrega al siguiente día hábil',
     cart_frete_faltam: 'Faltan {valor} para el envío gratis', cart_frete_liberado: '🎉 ¡Envío gratis desbloqueado!',
     msg_frete_erro: 'No pudimos calcular el envío. Revisa el código postal.',
     msg_calcule_frete_antes: 'Calcula el envío antes de finalizar la compra.',
@@ -1697,7 +1700,7 @@ const TRANSLATIONS = {
     cart_frete_dica: 'Livraison gratuite dès R${valor}, selon votre région — calculez ci-dessous pour votre code postal.',
     cart_continuar_btn: 'Continuer', cart_voltar_btn: '← Retour',
     cart_whatsapp_exit: 'Vous préférez commander via WhatsApp ?',
-    cart_retirada_araraquara: 'Je préfère retirer ma commande à notre adresse à Araraquara (sans frais de livraison)',
+    cart_retirada_araraquara: 'Je préfère retirer ma commande à notre adresse à Araraquara (sans frais de livraison) — possible le jour même, à convenir',
     cart_cpf_explicacao: 'Nous demandons votre CPF (ou le numéro de votre passeport, si vous n\'en avez pas) car il est nécessaire pour émettre la facture et pour l\'expédition.',
 
     lightbox_close: 'Fermer', lightbox_prev: 'Image précédente', lightbox_next: 'Image suivante',
@@ -1706,6 +1709,7 @@ const TRANSLATIONS = {
 
     msg_cep_invalido: 'Entrez un code postal valide.', msg_calculando_frete: 'Calcul de la livraison...',
     msg_frete_gratis: 'Gratuit', msg_frete_resultado: 'Livraison : {frete} · livraison en {prazo} jours ouvrables',
+    msg_frete_resultado_araraquara: 'Livraison : {frete} · livraison le jour ouvrable suivant',
     cart_frete_faltam: 'Plus que {valor} pour la livraison gratuite', cart_frete_liberado: '🎉 Livraison gratuite débloquée !',
     msg_frete_erro: 'Impossible de calculer la livraison. Vérifiez le code postal et réessayez.',
     msg_calcule_frete_antes: 'Calculez la livraison avant de finaliser la commande.',
@@ -2142,7 +2146,7 @@ const TRANSLATIONS = {
     cart_frete_dica: '包邮最低R${valor}起，视地区而定 — 在下方计算您的邮编运费。',
     cart_continuar_btn: '继续', cart_voltar_btn: '← 返回',
     cart_whatsapp_exit: '更喜欢通过WhatsApp下单？',
-    cart_retirada_araraquara: '我更想到Araraquara的门店自提（无需支付运费）',
+    cart_retirada_araraquara: '我更想到Araraquara的门店自提（无需支付运费）——可协商当天取货',
     cart_cpf_explicacao: '我们需要您的CPF（如果没有，可填写护照号码），因为开具发票和寄送包裹都需要它。',
 
     lightbox_close: '关闭', lightbox_prev: '上一张图片', lightbox_next: '下一张图片',
@@ -2151,6 +2155,7 @@ const TRANSLATIONS = {
 
     msg_cep_invalido: '请输入有效的邮编（CEP）。', msg_calculando_frete: '正在计算运费...',
     msg_frete_gratis: '免运费', msg_frete_resultado: '运费：{frete} · 预计{prazo}个工作日内送达',
+    msg_frete_resultado_araraquara: '运费：{frete} · 下一个工作日送达',
     cart_frete_faltam: '还差{valor}即可享受包邮', cart_frete_liberado: '🎉 已达成包邮！',
     msg_frete_erro: '无法计算运费，请检查邮编后重试。',
     msg_calcule_frete_antes: '请先计算运费，再完成购买。',

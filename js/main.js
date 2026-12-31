@@ -1165,7 +1165,15 @@ async function calcularFreteCep() {
       rastrearFunil('funil_cep_calculado', { cep_uf: endereco.uf });
     }
     const freteTexto = frete.valor === 0 ? t('msg_frete_gratis') : 'R$ ' + frete.valor.toFixed(2).replace('.', ',');
-    statusEl.textContent = t('msg_frete_resultado', { frete: freteTexto, prazo: frete.prazoDias });
+    // Araraquara (CEP 14800-14814): quem entrega é o próprio dono, não a
+    // transportadora mais barata que o Melhor Envio cotar (que pra CEP local
+    // às vezes volta um prazo de vários dias úteis, sem fazer sentido pra
+    // quem está na cidade) -- o dono confirmou "no dia seguinte" (31/12/2026).
+    // Só troca o texto mostrado; o valor cobrado (frete.valor) continua o
+    // mesmo cotado de verdade, sem mexer em preço nem em frete grátis.
+    statusEl.textContent = cepEhAraraquaraFront(cep)
+      ? t('msg_frete_resultado_araraquara', { frete: freteTexto })
+      : t('msg_frete_resultado', { frete: freteTexto, prazo: frete.prazoDias });
 
     atualizarOpcaoRetiradaAraraquara(cep);
     aplicarRetiradaNoFrete();
